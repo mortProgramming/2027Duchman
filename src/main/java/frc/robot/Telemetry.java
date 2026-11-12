@@ -20,7 +20,7 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj.util.Color;
 import edu.wpi.first.wpilibj.util.Color8Bit;
 
-import frc.robot.util.HootLogStorage;
+import frc.robot.util.LogStorage;
 
 public class Telemetry {
     private final double MaxSpeed;
@@ -33,7 +33,7 @@ public class Telemetry {
     public Telemetry(double maxSpeed) {
         MaxSpeed = maxSpeed;
         // Gated: with no USB stick this would log to the rio's internal flash and fill it.
-        if (HootLogStorage.canLog()) {
+        if (LogStorage.canLog()) {
             SignalLogger.start();
         }
 

@@ -182,7 +182,7 @@ public final class Constants {
      * Manual jog cap: full operator stick = this fraction of full power. Was uncapped (full stick =
      * 100%, no travel limits), which could slam the arm into a hard stop. Nov 2026 review.
      */
-    public static final double JOG_SCALE = 0.3;
+    public static final double JOG_SCALE = 0.5;
 
   }
 
@@ -235,7 +235,7 @@ public final class Constants {
     public static final double MAX_DEGREES = 75;
 
     /** Manual jog cap: full operator stick = this fraction of full power. See the algae arm's. */
-    public static final double JOG_SCALE = 0.3;
+    public static final double JOG_SCALE = 0.5;
 
   }
 

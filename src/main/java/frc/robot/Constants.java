@@ -261,8 +261,10 @@ public final class Constants {
     private ClimberConstants() {}
 
     public static final int PCM_CAN_ID = 32;
-    public static final int SOLENOID_UP = 7;
-    public static final int SOLENOID_DOWN = 6;
+    // Swapped from Worlds (7 up / 6 down) on 2026-11-30: tested on the robot, D-pad right
+    // lowered the climber with the Worlds values, so the plumbing is the other way round.
+    public static final int SOLENOID_UP = 6;
+    public static final int SOLENOID_DOWN = 7;
   }
 
   /** Lights: REV Blinkin on PWM 0. Values are Blinkin pattern codes, not brightness. */

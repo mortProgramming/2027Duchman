@@ -18,8 +18,8 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
  * <p><b>Nothing is commanded until a climb button is pressed</b> (Nov 2026). Worlds set the valve
  * to "down" (kReverse) at boot and every loop, so the instant the robot enabled the valve shifted —
  * and on this robot that fired the climber by itself every time it was turned on. Now the valve
- * stays off (it holds its last position) until D-pad right or left. If D-pad right ever lowers
- * instead of climbing, SOLENOID_UP and SOLENOID_DOWN are swapped relative to the plumbing.
+ * stays off (it holds its last position) until D-pad right or left. The channels were swapped
+ * from the Worlds values the same day, after D-pad right was found to lower the climber.
  *
  * <p>The Worlds source carries a "module type might be wrong?" note against CTREPCM. It climbed on
  * CTREPCM, so that is what this uses — but if the pistons never fire, the module type and the PCM

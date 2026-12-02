@@ -142,6 +142,9 @@ public class RobotContainer {
     autoChooser.addOption("Drive Forward 5s", driveForwardAuto());
     // First BLine test: about 2.07 m straight ahead at 1.0 m/s (limited in the path file).
     autoChooser.addOption("BLine test: Path 1", blinePathAuto("Path 1"));
+    // Short floor test for tight spaces: 0.6 m straight ahead at 0.5 m/s, 1.0 m/s^2. Needs about
+    // 1 m clear. Written by hand (not in the BLine editor's project.json).
+    autoChooser.addOption("BLine test: Short (0.6 m)", blinePathAuto("Short Test"));
     SmartDashboard.putData("Auto Chooser", autoChooser);
   }
 

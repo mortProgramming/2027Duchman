@@ -17,9 +17,9 @@ import frc.robot.subsystems.AlgaeArm;
  * you want during bring-up: it tells you which way the arm physically moves for a positive
  * command, independent of whether the closed loop is wired correctly.
  *
- * <p>Nothing stops this at the travel limits. {@link SetAlgaeArm} clamps its target, but a manual
- * jog is the operator driving the arm by hand — keep a finger near disable. Full stick is capped at
- * JOG_SCALE of full power, and releasing the jog hands the arm to its hold-in-place default.
+ * <p>The travel limits stop it: AlgaeArm.periodic cuts output past MIN/MAX_DEGREES. They rely on
+ * the encoder reading correctly, so keep a finger near disable all the same. Full stick is capped
+ * at JOG_SCALE of full power, and releasing the jog hands the arm to its hold-in-place default.
  */
 public class MoveAlgaeArm extends Command {
   private final AlgaeArm algaeArm;

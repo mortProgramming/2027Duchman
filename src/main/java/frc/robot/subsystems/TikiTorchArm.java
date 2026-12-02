@@ -2,6 +2,8 @@ package frc.robot.subsystems;
 
 import static frc.robot.Constants.TikiTorchArmConstants.ARM_ROT_CONSTRAINTS;
 import static frc.robot.Constants.TikiTorchArmConstants.CURRENT_LIMIT_AMPS;
+import static frc.robot.Constants.TikiTorchArmConstants.MAX_DEGREES;
+import static frc.robot.Constants.TikiTorchArmConstants.MIN_DEGREES;
 import static frc.robot.Constants.TikiTorchArmConstants.MOTOR_ID;
 import static frc.robot.Constants.TikiTorchArmConstants.OFFSET;
 import static frc.robot.Constants.TikiTorchArmConstants.ROT_KA;
@@ -64,8 +66,19 @@ public class TikiTorchArm extends SubsystemBase {
 
   @Override
   public void periodic() {
+    // Soft travel limits: never push further past MIN/MAX_DEGREES, whatever is commanding the arm
+    // (poses, jogs, the hold default). On this arm POSITIVE output raises the angle — that is the
+    // direction the working pose loop drives (SetTikiTorchArm negates, setArmPercent negates back).
+    double output = armSpeed;
+    double degrees = getDegrees();
+    if (degrees >= MAX_DEGREES && output > 0) {
+      output = 0;
+    }
+    if (degrees <= MIN_DEGREES && output < 0) {
+      output = 0;
+    }
     // set(), not setVoltage() — matches Worlds. Not battery-compensated.
-    motor.set(armSpeed);
+    motor.set(output);
 
     SmartDashboard.putNumber("TikiTorchArm/Degrees", getDegrees());
     SmartDashboard.putNumber("TikiTorchArm/VelocityDegPerSec", getVelocityDegrees());

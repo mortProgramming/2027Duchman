@@ -2,6 +2,8 @@ package frc.robot.subsystems;
 
 import static frc.robot.Constants.AlgaeArmConstants.ARM_ROT_CONSTRAINTS;
 import static frc.robot.Constants.AlgaeArmConstants.CURRENT_LIMIT_AMPS;
+import static frc.robot.Constants.AlgaeArmConstants.MAX_DEGREES;
+import static frc.robot.Constants.AlgaeArmConstants.MIN_DEGREES;
 import static frc.robot.Constants.AlgaeArmConstants.MOTOR_ID;
 import static frc.robot.Constants.AlgaeArmConstants.OFFSET;
 import static frc.robot.Constants.AlgaeArmConstants.ROT_KA;
@@ -63,7 +65,18 @@ public class AlgaeArm extends SubsystemBase {
 
   @Override
   public void periodic() {
-    motor.setVoltage(armSpeed * ROBOT_VOLTAGE);
+    // Soft travel limits: never push further past MIN/MAX_DEGREES, whatever is commanding the arm
+    // (poses, jogs, the hold default). On this arm NEGATIVE output raises the angle — that is the
+    // direction the working pose loop drives (setArmPercent negates the PID output).
+    double output = armSpeed;
+    double degrees = getDegrees();
+    if (degrees >= MAX_DEGREES && output < 0) {
+      output = 0;
+    }
+    if (degrees <= MIN_DEGREES && output > 0) {
+      output = 0;
+    }
+    motor.setVoltage(output * ROBOT_VOLTAGE);
 
     SmartDashboard.putNumber("AlgaeArm/Degrees", getDegrees());
     SmartDashboard.putNumber("AlgaeArm/VelocityDegPerSec", getVelocityDegrees());

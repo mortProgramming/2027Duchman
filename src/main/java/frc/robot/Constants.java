@@ -175,11 +175,11 @@ public final class Constants {
     public static final double POP_INTAKE = 18;
     public static final double BARGE_SCORE = 45;
 
-    // Software travel limits. The Worlds code had NONE, which is how a sign error turned into an
-    // arm driving into a hard stop. Set generously outside the real setpoint range (-27 to 95).
-    // TODO verify against the physical stops before trusting these to protect the mechanism.
-    public static final double MIN_DEGREES = -40;
-    public static final double MAX_DEGREES = 110;
+    // Software travel limits, set by the team on 2026-12-02 (top 92, bottom -75). They clamp every
+    // pose target AND stop the motor pushing further past either one (jogs, holds) — see
+    // AlgaeArm.periodic. Note REST (95) is above the top limit, so poses now park this arm at 92.
+    public static final double MIN_DEGREES = -75;
+    public static final double MAX_DEGREES = 92;
 
     /**
      * Manual jog cap: full operator stick = this fraction of full power. Was uncapped (full stick =
@@ -255,10 +255,12 @@ public final class Constants {
     /** Clearance pose. Every composite endeffector move starts by going here. */
     public static final double ALGAE_CLEAR = -89;
 
-    // Software travel limits, set outside the real setpoint range (-89 to 59.3).
-    // TODO verify against the physical stops before trusting these.
-    public static final double MIN_DEGREES = -100;
-    public static final double MAX_DEGREES = 75;
+    // Software travel limits, set by the team on 2026-12-02 (top 40, bottom -85). They clamp every
+    // pose target AND stop the motor pushing further past either one (jogs, holds) — see
+    // TikiTorchArm.periodic. Note ALGAE_CLEAR (-89) is below the bottom limit, so every pose's
+    // clearance step now stops this arm at -85; REST (59.3, unused by any button) stops at 40.
+    public static final double MIN_DEGREES = -85;
+    public static final double MAX_DEGREES = 40;
 
     /** Manual jog cap: full operator stick = this fraction of full power. See the algae arm's. */
     public static final double JOG_SCALE = 0.5;

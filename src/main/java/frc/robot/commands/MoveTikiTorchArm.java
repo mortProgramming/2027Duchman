@@ -18,8 +18,9 @@ import frc.robot.subsystems.TikiTorchArm;
  * {@code set()} rather than {@code setVoltage()}, so the same number here gives a slightly
  * different result than on the algae arm as the battery sags.
  *
- * <p>Nothing stops this at the travel limits — keep a finger near disable. Full stick is capped at
- * JOG_SCALE of full power, and releasing the jog hands the arm to its hold-in-place default.
+ * <p>The travel limits stop it: TikiTorchArm.periodic cuts output past MIN/MAX_DEGREES. They rely
+ * on the encoder reading correctly, so keep a finger near disable all the same. Full stick is capped
+ * at JOG_SCALE of full power, and releasing the jog hands the arm to its hold-in-place default.
  */
 public class MoveTikiTorchArm extends Command {
   private final TikiTorchArm tikiTorchArm;

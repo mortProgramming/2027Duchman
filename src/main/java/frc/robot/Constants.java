@@ -198,6 +198,13 @@ public final class Constants {
     public static final double INTAKE_SPEED = -1;
     public static final double OUTTAKE_SPEED = 0.8;
     public static final double REST_SPEED = -0.05;
+
+    /**
+     * SPARK smart current limit for this NEO 550. It intakes at 100% and holds at 5% whenever idle;
+     * without a limit a stalled roller ran at the factory default (~80 A) and could burn out. Same
+     * 25 A as the arms. A starting value: raise toward 30 A only if intake grip is too weak.
+     */
+    public static final int CURRENT_LIMIT_AMPS = 25;
   }
 
   /**
@@ -269,6 +276,9 @@ public final class Constants {
     public static final double REST_SPEED = -0.1;
     /** Slower score used for L1 so the coral does not launch. */
     public static final double L1_SPEED = 0.65;
+
+    /** SPARK smart current limit for this NEO 550. See the algae roller's. */
+    public static final int CURRENT_LIMIT_AMPS = 25;
   }
 
   /**

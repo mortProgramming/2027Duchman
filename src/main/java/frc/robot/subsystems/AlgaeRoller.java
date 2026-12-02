@@ -1,5 +1,6 @@
 package frc.robot.subsystems;
 
+import static frc.robot.Constants.AlgaeRollerConstants.CURRENT_LIMIT_AMPS;
 import static frc.robot.Constants.AlgaeRollerConstants.MOTOR_ID;
 import static frc.robot.Constants.ROBOT_VOLTAGE;
 
@@ -29,6 +30,7 @@ public class AlgaeRoller extends SubsystemBase {
     // inverted flag and conversion factor, so readings differ from what the Worlds code saw.
     SparkMaxConfig config = new SparkMaxConfig();
     config.closedLoop.pid(0, 0, 0);
+    config.smartCurrentLimit(CURRENT_LIMIT_AMPS);
     motor.configure(config, ResetMode.kResetSafeParameters, PersistMode.kNoPersistParameters);
   }
 

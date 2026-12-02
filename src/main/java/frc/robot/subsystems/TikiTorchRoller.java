@@ -1,6 +1,7 @@
 package frc.robot.subsystems;
 
 import static frc.robot.Constants.ROBOT_VOLTAGE;
+import static frc.robot.Constants.TikiTorchRollerConstants.CURRENT_LIMIT_AMPS;
 import static frc.robot.Constants.TikiTorchRollerConstants.MOTOR_ID;
 
 import com.revrobotics.PersistMode;
@@ -28,6 +29,7 @@ public class TikiTorchRoller extends SubsystemBase {
     // inverted flag and conversion factor, so readings differ from what the Worlds code saw.
     SparkMaxConfig config = new SparkMaxConfig();
     config.closedLoop.pid(0, 0, 0);
+    config.smartCurrentLimit(CURRENT_LIMIT_AMPS);
     motor.configure(config, ResetMode.kResetSafeParameters, PersistMode.kNoPersistParameters);
   }
 

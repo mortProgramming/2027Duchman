@@ -391,6 +391,14 @@ public final class Constants {
      */
     public static final boolean USE_VISION_ODOMETRY = true;
 
+    /**
+     * Whether vision may correct the robot's position during autonomous. False while BLine paths
+     * are being brought up (Dec 2026): FollowPath resets odometry to the path's start point, and on
+     * a bench that is not where the robot really is, so a tag in view would snap the position
+     * mid-path and the follower would chase it. Turn on once paths run from real field positions.
+     */
+    public static final boolean VISION_IN_AUTO = false;
+
     /** Reject estimates further than this from the current odometry pose, in meters. */
     public static final double MAX_POSE_JUMP_METERS = 1.0;
 
@@ -457,6 +465,13 @@ public final class Constants {
    */
   public static final class BLineConstants {
     private BLineConstants() {}
+
+    // READ BEFORE CHANGING THESE (found in BLine-Lib v0.9.2 source, Dec 2026): loading any path
+    // re-reads src/main/deploy/autos/config.json and REPLACES these defaults with its values, and a
+    // path file's own constraints (e.g. max_velocity_meters_per_sec) override both. So these only
+    // matter if config.json is missing. Keep config.json matching them, and check each path file's
+    // own limits — the BLine editor fills those in from its defaults (it wrote 4.5 m/s, faster than
+    // this robot's 3.41 m/s, into Path 1 before it was corrected).
 
     /** Auto speed cap, m/s. Under the measured 3.41 m/s free speed to leave control headroom. */
     public static final double MAX_VELOCITY_MPS = 3.0;

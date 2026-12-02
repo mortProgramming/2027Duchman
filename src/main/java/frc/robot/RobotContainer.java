@@ -24,8 +24,11 @@ import com.ctre.phoenix6.swerve.SwerveRequest;
 import frc.robot.lib.BLine.FollowPath;
 import frc.robot.lib.BLine.Path;
 
+import java.util.Set;
+
 import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -137,6 +140,8 @@ public class RobotContainer {
     // live sticks.
     autoChooser.setDefaultOption("Do Nothing", drivetrain.applyRequest(() -> idle));
     autoChooser.addOption("Drive Forward 5s", driveForwardAuto());
+    // First BLine test: about 2.07 m straight ahead at 1.0 m/s (limited in the path file).
+    autoChooser.addOption("BLine test: Path 1", blinePathAuto("Path 1"));
     SmartDashboard.putData("Auto Chooser", autoChooser);
   }
 
@@ -267,6 +272,31 @@ public class RobotContainer {
    */
   public Command followPath(String pathName) {
     return pathFollower.build(new Path(pathName));
+  }
+
+  /**
+   * Follows one BLine path, then holds the drivetrain for the rest of auto (see the rule in the
+   * constructor). The path file is loaded when auto starts, not at boot: a missing or broken file
+   * reports an error to the Driver Station and the robot sits still, instead of crashing the code.
+   *
+   * <p>FollowPath resets odometry to the path's start point, keeping the current heading, so the
+   * path runs relative to wherever the robot is. Vision corrections are paused in autonomous
+   * (VisionConstants.VISION_IN_AUTO) so a tag coming into view cannot move that start mid-path.
+   */
+  private Command blinePathAuto(String pathName) {
+    return Commands.sequence(
+        Commands.defer(
+            () -> {
+              try {
+                return followPath(pathName);
+              } catch (RuntimeException e) {
+                DriverStation.reportError(
+                    "BLine path '" + pathName + "' failed to load: " + e.getMessage(), false);
+                return Commands.none();
+              }
+            },
+            Set.of(drivetrain)),
+        drivetrain.applyRequest(() -> idle));
   }
 
   /** Faces away from the wall, creeps forward, then holds the drivetrain for the rest of auto. */

@@ -15,6 +15,7 @@ import static frc.robot.Constants.VisionConstants.MAX_POSE_JUMP_METERS;
 import static frc.robot.Constants.VisionConstants.MAX_TAG_DISTANCE_METERS;
 import static frc.robot.Constants.VisionConstants.MAX_YAW_RATE_DEG_PER_SEC;
 import static frc.robot.Constants.VisionConstants.USE_VISION_ODOMETRY;
+import static frc.robot.Constants.VisionConstants.VISION_IN_AUTO;
 import static frc.robot.Constants.VisionConstants.VISION_HEADING_STD_DEV_RAD;
 import static frc.robot.Constants.VisionConstants.VISION_XY_STD_DEV_METERS;
 
@@ -282,6 +283,9 @@ public class Vision extends SubsystemBase {
   private String rejectReason(LimelightHelpers.PoseEstimate estimate, SwerveDriveState state) {
     if (estimate == null || estimate.tagCount == 0) {
       return "No tags";
+    }
+    if (DriverStation.isAutonomous() && !VISION_IN_AUTO) {
+      return "Vision paused in autonomous (VISION_IN_AUTO)";
     }
     if (!headingSet) {
       return "Heading not set - press R1 (field) or Seed heading from tag (bench)";

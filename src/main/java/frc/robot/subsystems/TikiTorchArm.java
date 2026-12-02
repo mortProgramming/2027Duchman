@@ -1,13 +1,16 @@
 package frc.robot.subsystems;
 
 import static frc.robot.Constants.TikiTorchArmConstants.ARM_ROT_CONSTRAINTS;
+import static frc.robot.Constants.TikiTorchArmConstants.CURRENT_LIMIT_AMPS;
 import static frc.robot.Constants.TikiTorchArmConstants.MOTOR_ID;
 import static frc.robot.Constants.TikiTorchArmConstants.OFFSET;
 import static frc.robot.Constants.TikiTorchArmConstants.ROT_KA;
 import static frc.robot.Constants.TikiTorchArmConstants.ROT_KD;
+import static frc.robot.Constants.TikiTorchArmConstants.ROT_IZONE_DEGREES;
 import static frc.robot.Constants.TikiTorchArmConstants.ROT_KG;
 import static frc.robot.Constants.TikiTorchArmConstants.ROT_KI;
 import static frc.robot.Constants.TikiTorchArmConstants.ROT_KP;
+import static frc.robot.Constants.TikiTorchArmConstants.ROT_MAX_INTEGRAL;
 import static frc.robot.Constants.TikiTorchArmConstants.ROT_KS;
 import static frc.robot.Constants.TikiTorchArmConstants.ROT_KV;
 import static frc.robot.Constants.TikiTorchArmConstants.WRAP_LOWER;
@@ -51,7 +54,12 @@ public class TikiTorchArm extends SubsystemBase {
     // inverted flag and conversion factor, so readings differ from what the Worlds code saw.
     SparkMaxConfig config = new SparkMaxConfig();
     config.closedLoop.pid(0, 0, 0);
+    config.smartCurrentLimit(CURRENT_LIMIT_AMPS);
     motor.configure(config, ResetMode.kResetSafeParameters, PersistMode.kNoPersistParameters);
+
+    // Anti-windup: without these a blocked arm lets the integral term ramp to full power.
+    controller.setIZone(ROT_IZONE_DEGREES);
+    controller.setIntegratorRange(-ROT_MAX_INTEGRAL, ROT_MAX_INTEGRAL);
   }
 
   @Override

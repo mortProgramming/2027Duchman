@@ -1,6 +1,7 @@
 package frc.robot.subsystems;
 
 import static frc.robot.Constants.AlgaeArmConstants.ARM_ROT_CONSTRAINTS;
+import static frc.robot.Constants.AlgaeArmConstants.CURRENT_LIMIT_AMPS;
 import static frc.robot.Constants.AlgaeArmConstants.MOTOR_ID;
 import static frc.robot.Constants.AlgaeArmConstants.OFFSET;
 import static frc.robot.Constants.AlgaeArmConstants.ROT_KA;
@@ -56,6 +57,7 @@ public class AlgaeArm extends SubsystemBase {
     // inverted flag and conversion factor, so readings differ from what the Worlds code saw.
     SparkMaxConfig config = new SparkMaxConfig();
     config.closedLoop.pid(0, 0, 0);
+    config.smartCurrentLimit(CURRENT_LIMIT_AMPS);
     motor.configure(config, ResetMode.kResetSafeParameters, PersistMode.kNoPersistParameters);
   }
 

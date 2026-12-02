@@ -162,6 +162,9 @@ public final class Constants {
     public static final double ROT_KA = 0.0;
     public static final Constraints ARM_ROT_CONSTRAINTS = new Constraints(200, 750);
 
+    /** SPARK smart current limit — same reasoning as the coral arm's. A guess, not tuned. */
+    public static final int CURRENT_LIMIT_AMPS = 25;
+
     public static final double OFFSET = -257;
     public static final double WRAP_UPPER = -120;
     public static final double WRAP_LOWER = -300;
@@ -210,6 +213,22 @@ public final class Constants {
     public static final double ROT_KP = 0.006;
     public static final double ROT_KI = 0.001;
     public static final double ROT_KD = 0.0;
+
+    /**
+     * Anti-windup. The integral only accumulates within ROT_IZONE_DEGREES of the target (farther
+     * out, the accumulated value is cleared), and its output contribution is capped at
+     * ROT_MAX_INTEGRAL. WPILib's default lets the I term climb to 100% output, which made the arm
+     * spin faster and faster whenever it could not reach its target. Starting values, not tuned.
+     */
+    public static final double ROT_IZONE_DEGREES = 10.0;
+    public static final double ROT_MAX_INTEGRAL = 0.15;
+
+    /**
+     * SPARK smart current limit. Without one the controller falls back to its factory default
+     * (about 80 A), far above what a NEO 550 survives when stalled against a hard stop. A guess at a
+     * safe value — raise it only if the arm lacks the power to move.
+     */
+    public static final int CURRENT_LIMIT_AMPS = 25;
     public static final double ROT_KS = 0.0;
     public static final double ROT_KG = -0.03;
     public static final double ROT_KV = 0.0;

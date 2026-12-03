@@ -16,6 +16,7 @@ import static frc.robot.Constants.ElevatorConstants.REST_HEIGHT;
 
 import java.util.Set;
 
+import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import edu.wpi.first.math.trajectory.TrapezoidProfile.Constraints;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
@@ -60,17 +61,24 @@ public class Elevate extends Command {
 
   @Override
   public void execute() {
+    double output =
+        -elevator.getController().calculate(elevator.getElevatorPositionInches(), targetPosition);
+
     // Resting on the bottom stop with a bottom target: nothing to hold, so the motor is off.
     // Holding here meant the gravity bias stalled the motor against the stop from enable on.
+    // Only once the profile has finished its descent: cutting power while it was still coming
+    // down (about 25 in/s at 1 in) dropped the carriage onto the stop and slammed it.
     boolean atBottom =
         elevator.getAtLowerLimitSwitch()
             || elevator.getElevatorPositionInches() <= BOTTOM_REST_ZONE_INCHES;
-    if (targetPosition <= BOTTOM_REST_ZONE_INCHES && atBottom) {
+    TrapezoidProfile.State setpoint = elevator.getController().getSetpoint();
+    boolean profileDone =
+        Math.abs(setpoint.position - targetPosition) < 0.01 && Math.abs(setpoint.velocity) < 0.01;
+    if (targetPosition <= BOTTOM_REST_ZONE_INCHES && atBottom && profileDone) {
       elevator.stopMotor();
       return;
     }
-    elevator.setElevatorMotorPercent(
-        -elevator.getController().calculate(elevator.getElevatorPositionInches(), targetPosition));
+    elevator.setElevatorMotorPercent(output);
   }
 
   @Override

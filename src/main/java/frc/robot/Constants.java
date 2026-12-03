@@ -39,7 +39,7 @@ public final class Constants {
 
     /**
      * Full translational speed, in m/s. Derived from {@code kSpeedAt12Volts} in TunerConstants
-     * (3.41 m/s, measured on this robot by Tuner X) rather than typed in again here. The driver
+     * (5.47 m/s, calculated from the corrected gearing) rather than typed in again here. The driver
      * never gets more than this times the current speed level.
      */
     public static final double MAX_SPEED_MPS = TunerConstants.kSpeedAt12Volts.in(MetersPerSecond);
@@ -70,9 +70,11 @@ public final class Constants {
     /** How long the drive-forward auto creeps, in seconds. */
     public static final double AUTO_DRIVE_SECONDS = 5.0;
 
-    // Drivetrain geometry is Jaden's measurements, captured in TunerConstants by Phoenix Tuner X:
-    // drive ratio 8.143 (SDS MK4i L1), steer 21.43, wheel radius 1.8 in, modules at +/-13.5 in
-    // front-back and +/-11.25 in left-right, free speed 3.41 m/s.
+    // Drivetrain geometry lives in TunerConstants (Phoenix Tuner X): modules at +/-13.5 in
+    // front-back and +/-11.25 in left-right (Jaden's measurements), steer 21.43. Drive gearing was
+    // corrected by hand on 2026-12-03 to SDS MK4i L3+ with a 16-tooth pinion (5.357:1), 3.8 in
+    // wheels, free speed 5.47 m/s; Tuner X had it as MK4i L1 (8.143:1, 1.8 in radius, 3.41 m/s),
+    // which made odometry read 1.6x short.
     //
     // These supersede the 2025 project's numbers (ratio 5.357, wheel 3.99 in, 23.75 x 27.75 in),
     // which disagreed and are used nowhere in this project. Resolved 2026-10-19 in favour of the
@@ -473,7 +475,7 @@ public final class Constants {
     // own limits — the BLine editor fills those in from its defaults (it wrote 4.5 m/s, faster than
     // this robot's 3.41 m/s, into Path 1 before it was corrected).
 
-    /** Auto speed cap, m/s. Under the measured 3.41 m/s free speed to leave control headroom. */
+    /** Auto speed cap, m/s. Well under the 5.47 m/s free speed, leaving control headroom. */
     public static final double MAX_VELOCITY_MPS = 3.0;
 
     public static final double MAX_ACCELERATION_MPS2 = 3.0;

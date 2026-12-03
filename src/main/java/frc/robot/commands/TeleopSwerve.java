@@ -32,9 +32,9 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
  * the feel of the controls.
  *
  * <p>Drive output is {@code OpenLoopVoltage}: the driver commands voltage directly rather than a
- * closed-loop velocity. That keeps driving honest while the drive gear ratio is still in dispute
- * (see the TODO in Constants) — an open-loop stick command does not depend on the ratio being
- * right, whereas a velocity setpoint does.
+ * closed-loop velocity. An open-loop stick command does not depend on the gear ratio being right,
+ * whereas a velocity setpoint does — which is why driving felt fine even while the ratio in
+ * TunerConstants was wrong (corrected Dec 2026).
  */
 public class TeleopSwerve extends Command {
   /** Driver-selectable speed, a fraction of full speed applied to driving and turning. */

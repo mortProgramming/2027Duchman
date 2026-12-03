@@ -86,8 +86,9 @@ public class TunerConstants {
     // The real modules are SDS MK4i L3+ with a 16-tooth pinion (confirmed by the team, and what the
     // 2025 Worlds code used), with 3.8 in wheels (measured). A 0.6 m BLine test drove 38 in with the
     // old values, 1.60x too far, which these values predict exactly. kSpeedAt12Volts was rescaled by
-    // the same 1.60x (3.41 -> 5.47); it is a calculated figure, not a measured one.
-    public static final LinearVelocity kSpeedAt12Volts = MetersPerSecond.of(5.47);
+    // the same 1.60x (3.41 -> 5.47), then by 1.98/1.9 for the wheel radius calibration below
+    // (5.47 -> 5.70). It is a calculated figure, not a measured one.
+    public static final LinearVelocity kSpeedAt12Volts = MetersPerSecond.of(5.70);
 
     // Every 1 rotation of the azimuth results in kCoupleRatio drive motor turns;
     // for MK4i this is the first-stage ratio, 50/16 with the 16-tooth pinion (was 50/14).
@@ -96,8 +97,12 @@ public class TunerConstants {
     // MK4i L3+ with 16-tooth pinion: (50/16) * (16/28) * (45/15) = 5.357:1 (was 8.143, MK4i L1).
     private static final double kDriveGearRatio = (50.0 / 16.0) * (16.0 / 28.0) * (45.0 / 15.0);
     private static final double kSteerGearRatio = 21.428571428571427;
-    // 3.8 in diameter, measured 2026-12-03 (worn from the nominal 4 in; was 1.8 in radius).
-    private static final Distance kWheelRadius = Inches.of(1.9);
+    // Effective rolling radius, calibrated 2026-12-03 from two BLine floor runs with 1.9 in set:
+    // a 23.6 in path drove 25 in and the 84 in "Forward 7 ft" path drove 88 in. Both fit a 4.3%
+    // scale error (+ ~3/8 in stopping slop), so 1.9 * 1.043 = 1.98 in. A tape across the worn
+    // tread read 3.8 in diameter (1.9 in radius), but the distance runs are the better measurement.
+    // Recheck on field carpet; tread wear and carpet both change this.
+    private static final Distance kWheelRadius = Inches.of(1.98);
 
     private static final boolean kInvertLeftSide = false;
     private static final boolean kInvertRightSide = true;

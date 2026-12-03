@@ -126,6 +126,13 @@ public final class Constants {
     public static final double LOWER_LIMIT_SWITCH_HEIGHT = 0;
     public static final double UPPER_LIMIT_SWITCH_HEIGHT = -69.4;
 
+    /**
+     * At or below this height (or on the lower switch) with a target this low, the carriage is
+     * resting on the bottom stop, so the motor is turned fully off instead of holding: no PID, no
+     * POS_KG bias. Without this it stalled against the stop and hummed from the moment of enable.
+     */
+    public static final double BOTTOM_REST_ZONE_INCHES = 1.0;
+
     public static final double REST_HEIGHT = 5.6;
     public static final double L1_HEIGHT = 0;
     /** Floor pickup and "pop" were both literally 0 in the Worlds code. Kept as-is. */

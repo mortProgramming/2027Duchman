@@ -99,6 +99,11 @@ public class Elevator extends SubsystemBase {
     this.motorSpeed = motorSpeed + POS_KG;
   }
 
+  /** Motor fully off: no POS_KG bias. Only for when the carriage is resting on the bottom stop. */
+  public void stopMotor() {
+    this.motorSpeed = 0;
+  }
+
   /** Re-seeds the rotation count so the current encoder reading means {@code newPoseInches}. */
   public void setElevatorPosition(double newPoseInches) {
     rotationsCompleted -= (getElevatorPositionInches() + newPoseInches) / ROTATIONS_TO_INCHES;

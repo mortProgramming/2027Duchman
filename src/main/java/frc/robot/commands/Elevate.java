@@ -1,6 +1,7 @@
 package frc.robot.commands;
 
 import static frc.robot.Constants.ElevatorConstants.BARGE_HEIGHT;
+import static frc.robot.Constants.ElevatorConstants.BOTTOM_REST_ZONE_INCHES;
 import static frc.robot.Constants.ElevatorConstants.HIGH_ALGAE_HEIGHT;
 import static frc.robot.Constants.ElevatorConstants.INTAKE_HEIGHT;
 import static frc.robot.Constants.ElevatorConstants.L1_HEIGHT;
@@ -59,6 +60,15 @@ public class Elevate extends Command {
 
   @Override
   public void execute() {
+    // Resting on the bottom stop with a bottom target: nothing to hold, so the motor is off.
+    // Holding here meant the gravity bias stalled the motor against the stop from enable on.
+    boolean atBottom =
+        elevator.getAtLowerLimitSwitch()
+            || elevator.getElevatorPositionInches() <= BOTTOM_REST_ZONE_INCHES;
+    if (targetPosition <= BOTTOM_REST_ZONE_INCHES && atBottom) {
+      elevator.stopMotor();
+      return;
+    }
     elevator.setElevatorMotorPercent(
         -elevator.getController().calculate(elevator.getElevatorPositionInches(), targetPosition));
   }

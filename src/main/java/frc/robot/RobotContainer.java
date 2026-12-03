@@ -140,11 +140,12 @@ public class RobotContainer {
     // live sticks.
     autoChooser.setDefaultOption("Do Nothing", drivetrain.applyRequest(() -> idle));
     autoChooser.addOption("Drive Forward 5s", driveForwardAuto());
-    // First BLine test: about 2.07 m straight ahead at 1.0 m/s (limited in the path file).
-    autoChooser.addOption("BLine test: Path 1", blinePathAuto("Path 1"));
-    // Short floor test for tight spaces: 0.6 m straight ahead at 0.5 m/s, 1.0 m/s^2. Needs about
-    // 1 m clear. Written by hand (not in the BLine editor's project.json).
-    autoChooser.addOption("BLine test: Short (0.6 m)", blinePathAuto("Short Test"));
+    // BLine floor tests, straight ahead, named by distance. Speeds are limited in each path file
+    // (path limits override config.json). BLine files are in metres; the distances are exact feet.
+    // Forward 2 ft: 0.6096 m at 0.5 m/s (1.6 ft/s), 1.0 m/s^2. Needs about 3 ft clear.
+    autoChooser.addOption("BLine test: Forward 2 ft", blinePathAuto("Forward 2 ft"));
+    // Forward 7 ft: 2.1336 m at 1.0 m/s (3.3 ft/s), 1.5 m/s^2. Needs about 9 ft clear.
+    autoChooser.addOption("BLine test: Forward 7 ft", blinePathAuto("Forward 7 ft"));
     SmartDashboard.putData("Auto Chooser", autoChooser);
   }
 

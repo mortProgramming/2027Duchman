@@ -473,7 +473,7 @@ public final class Constants {
     // path file's own constraints (e.g. max_velocity_meters_per_sec) override both. So these only
     // matter if config.json is missing. Keep config.json matching them, and check each path file's
     // own limits — the BLine editor fills those in from its defaults (it wrote 4.5 m/s, faster than
-    // this robot's 3.41 m/s, into Path 1 before it was corrected).
+    // this robot's top speed at the time, into the first test path before it was corrected).
 
     /** Auto speed cap, m/s. Well under the 5.47 m/s free speed, leaving control headroom. */
     public static final double MAX_VELOCITY_MPS = 3.0;

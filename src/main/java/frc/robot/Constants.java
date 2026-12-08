@@ -133,6 +133,17 @@ public final class Constants {
      */
     public static final double BOTTOM_REST_ZONE_INCHES = 1.0;
 
+    /**
+     * Two-stage descent to the bottom stop. L1 (0 in) is the hard stop itself, and the elevator PID
+     * has no velocity feedforward, so on a full-speed descent gravity pulls the carriage ahead of
+     * the profile and it reaches the stop still moving. A move to the bottom from above this height
+     * first comes to rest here at the normal speed, then finishes at BOTTOM_APPROACH_SPEED.
+     * Starting values, not tuned.
+     */
+    public static final double BOTTOM_APPROACH_INCHES = 4.0;
+    /** Inches per second for the last BOTTOM_APPROACH_INCHES onto the bottom stop. */
+    public static final double BOTTOM_APPROACH_SPEED = 10.0;
+
     public static final double REST_HEIGHT = 5.6;
     public static final double L1_HEIGHT = 0;
     /** Floor pickup and "pop" were both literally 0 in the Worlds code. Kept as-is. */

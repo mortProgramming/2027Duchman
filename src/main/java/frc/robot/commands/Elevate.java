@@ -1,6 +1,8 @@
 package frc.robot.commands;
 
 import static frc.robot.Constants.ElevatorConstants.BARGE_HEIGHT;
+import static frc.robot.Constants.ElevatorConstants.BOTTOM_APPROACH_INCHES;
+import static frc.robot.Constants.ElevatorConstants.BOTTOM_APPROACH_SPEED;
 import static frc.robot.Constants.ElevatorConstants.BOTTOM_REST_ZONE_INCHES;
 import static frc.robot.Constants.ElevatorConstants.HIGH_ALGAE_HEIGHT;
 import static frc.robot.Constants.ElevatorConstants.INTAKE_HEIGHT;
@@ -36,6 +38,9 @@ public class Elevate extends Command {
   private final double maxVelocity;
   private final double maxAcceleration;
 
+  /** True once a move to the bottom is on its slow last stretch. See BOTTOM_APPROACH_INCHES. */
+  private boolean finalApproach;
+
   public Elevate(Elevator elevator, double targetPosition) {
     this(elevator, targetPosition, POS_CONSTRAINTS.maxVelocity, POS_CONSTRAINTS.maxAcceleration);
   }
@@ -56,13 +61,34 @@ public class Elevate extends Command {
   @Override
   public void initialize() {
     elevator.getController().reset(elevator.getElevatorPositionInches());
-    elevator.getController().setConstraints(new Constraints(maxVelocity, maxAcceleration));
+
+    // Already low with a bottom target: the whole move is the slow final stretch.
+    finalApproach =
+        targetPosition <= BOTTOM_REST_ZONE_INCHES
+            && elevator.getElevatorPositionInches() <= BOTTOM_APPROACH_INCHES;
+    double velocity = finalApproach ? Math.min(maxVelocity, BOTTOM_APPROACH_SPEED) : maxVelocity;
+    elevator.getController().setConstraints(new Constraints(velocity, maxAcceleration));
   }
 
   @Override
   public void execute() {
+    // A move to the bottom stops at BOTTOM_APPROACH_INCHES first, then finishes slowly.
+    double goal = targetPosition;
+    if (targetPosition <= BOTTOM_REST_ZONE_INCHES && !finalApproach) {
+      goal = BOTTOM_APPROACH_INCHES;
+      TrapezoidProfile.State approach = elevator.getController().getSetpoint();
+      if (Math.abs(approach.position - goal) < 0.01 && Math.abs(approach.velocity) < 0.01) {
+        finalApproach = true;
+        elevator
+            .getController()
+            .setConstraints(
+                new Constraints(Math.min(maxVelocity, BOTTOM_APPROACH_SPEED), maxAcceleration));
+        goal = targetPosition;
+      }
+    }
+
     double output =
-        -elevator.getController().calculate(elevator.getElevatorPositionInches(), targetPosition);
+        -elevator.getController().calculate(elevator.getElevatorPositionInches(), goal);
 
     // Resting on the bottom stop with a bottom target: nothing to hold, so the motor is off.
     // Holding here meant the gravity bias stalled the motor against the stop from enable on.

@@ -17,6 +17,7 @@ import static frc.robot.Constants.ElevatorConstants.UPPER_LIMIT_SWITCH_HEIGHT;
 import static frc.robot.Constants.ROBOT_VOLTAGE;
 
 import com.revrobotics.PersistMode;
+import com.revrobotics.RelativeEncoder;
 import com.revrobotics.ResetMode;
 import com.revrobotics.spark.SparkFlex;
 import com.revrobotics.spark.config.SparkFlexConfig;
@@ -64,6 +65,12 @@ public class Elevator extends SubsystemBase {
   private double elevatorPosition = 0;
   private double rotationsCompleted = ELEVATOR_OFFSET / ROTATIONS_TO_INCHES;
 
+  // Calibration readout for moving height onto the Vortex's own encoder, which keeps counting on
+  // the motor controller through rio loop stalls. Reset-safe-parameters leaves its conversion
+  // factor at 1, so this is raw motor rotations. Recorded each time the lower switch is pressed.
+  private final RelativeEncoder motorEncoder = motor.getEncoder();
+  private double motorRotationsAtBottom = Double.NaN;
+
   public Elevator() {
     // Matches the 2025 boot-time reset. See the note in AlgaeArm.
     SparkFlexConfig config = new SparkFlexConfig();
@@ -88,6 +95,19 @@ public class Elevator extends SubsystemBase {
     elevatorPosition = calculateElevatorPosition();
 
     fixWithLimitSwitch();
+
+    // Motor rotations per inch of carriage travel, measured from the last time the lower switch
+    // was pressed. Read it near the top after a slow jog up from the bottom.
+    double motorRotations = motorEncoder.getPosition();
+    if (getAtLowerLimitSwitch()) {
+      motorRotationsAtBottom = motorRotations;
+    }
+    SmartDashboard.putNumber("Elevator/MotorRotations", motorRotations);
+    if (!Double.isNaN(motorRotationsAtBottom) && getElevatorPositionInches() > 10) {
+      SmartDashboard.putNumber(
+          "Elevator/MotorRotPerInch",
+          (motorRotations - motorRotationsAtBottom) / getElevatorPositionInches());
+    }
 
     SmartDashboard.putNumber("Elevator/Height", getElevatorPositionInches());
     SmartDashboard.putBoolean("Elevator/LowerLimit", getAtLowerLimitSwitch());

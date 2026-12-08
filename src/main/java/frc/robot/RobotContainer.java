@@ -148,6 +148,11 @@ public class RobotContainer {
     autoChooser.addOption("BLine test: Forward 2 ft", blinePathAuto("Forward 2 ft"));
     // Forward 7 ft: 2.1336 m at 1.0 m/s (3.3 ft/s), 1.5 m/s^2. Needs about 9 ft clear.
     autoChooser.addOption("BLine test: Forward 7 ft", blinePathAuto("Forward 7 ft"));
+    // Spin 360: one full counter-clockwise turn, 90 deg per quarter, while creeping 2 ft forward.
+    // Turning is capped at the driver's slow-mode rate (40.5 deg/s), so it takes about 10 s; the
+    // crawl (0.06 m/s) is what paces it, because BLine spreads the turn over path progress.
+    // Starts by turning to field heading 0, so press R1 with the robot facing away first.
+    autoChooser.addOption("BLine test: Spin 360", blinePathAuto("Spin 360"));
     SmartDashboard.putData("Auto Chooser", autoChooser);
 
     // BLine tuning. The gains start at the Constants values every boot and can be edited in

@@ -38,6 +38,11 @@
       "path_id": "path-11d716bf-f7e8-4418-b1a6-b850d04f09eb",
       "display_name": "Forward 2 ft algee arm",
       "file_name": "Forward 2 ft algee arm.json"
+    },
+    {
+      "path_id": "path-5f3c0e2a-9d41-4b7e-a2c6-7e1d0b9a3f58",
+      "display_name": "Spin 360",
+      "file_name": "Spin 360.json"
     }
   ],
   "path_groups": [
@@ -47,7 +52,8 @@
       "path_ids": [
         "path-bc517339-3593-426f-b5e6-36fae77b17b8",
         "path-0e18049f-2988-44f1-8e6e-abc284bafdd7",
-        "path-11d716bf-f7e8-4418-b1a6-b850d04f09eb"
+        "path-11d716bf-f7e8-4418-b1a6-b850d04f09eb",
+        "path-5f3c0e2a-9d41-4b7e-a2c6-7e1d0b9a3f58"
       ]
     }
   ],

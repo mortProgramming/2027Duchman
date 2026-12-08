@@ -94,8 +94,10 @@ public class RobotContainer {
   private final Telemetry logger = new Telemetry(MAX_SPEED_MPS);
   private final SendableChooser<Command> autoChooser = new SendableChooser<>();
 
-  /** BLine path follower. Built once and reused for every path-based auto. */
-  private final FollowPath.Builder pathFollower = buildPathFollower();
+  /** Elastic keys for the BLine follower gains. Read each time a path auto starts. */
+  private static final String TRANSLATION_KP_KEY = "BLine/TranslationKP";
+  private static final String ROTATION_KP_KEY = "BLine/RotationKP";
+  private static final String CROSS_TRACK_KP_KEY = "BLine/CrossTrackKP";
 
   /* Diagnostic requests, held rather than latched. */
   private final SwerveRequest.SwerveDriveBrake brake = new SwerveRequest.SwerveDriveBrake();
@@ -147,6 +149,19 @@ public class RobotContainer {
     // Forward 7 ft: 2.1336 m at 1.0 m/s (3.3 ft/s), 1.5 m/s^2. Needs about 9 ft clear.
     autoChooser.addOption("BLine test: Forward 7 ft", blinePathAuto("Forward 7 ft"));
     SmartDashboard.putData("Auto Chooser", autoChooser);
+
+    // BLine tuning. The gains start at the Constants values every boot and can be edited in
+    // Elastic between runs; the next path auto picks them up. Copy the tuned numbers back into
+    // BLineConstants, or they are lost on the next reboot.
+    SmartDashboard.putNumber(TRANSLATION_KP_KEY, TRANSLATION_KP);
+    SmartDashboard.putNumber(ROTATION_KP_KEY, ROTATION_KP);
+    SmartDashboard.putNumber(CROSS_TRACK_KP_KEY, CROSS_TRACK_KP);
+    // BLine's own readouts while following (FollowPath/crossTrackError, rotationErrorDeg,
+    // remainingPathDistanceMeters, translationControllerOutput, finished...).
+    FollowPath.setDoubleLoggingConsumer(
+        entry -> SmartDashboard.putNumber(entry.getFirst(), entry.getSecond()));
+    FollowPath.setBooleanLoggingConsumer(
+        entry -> SmartDashboard.putBoolean(entry.getFirst(), entry.getSecond()));
   }
 
   private Command setSpeedLevel(SpeedLevel level) {
@@ -263,9 +278,9 @@ public class RobotContainer {
             () -> drivetrain.getState().Pose,
             () -> drivetrain.getState().Speeds,
             speeds -> drivetrain.setControl(autoDrive.withSpeeds(speeds)),
-            new PIDController(TRANSLATION_KP, 0, 0),
-            new PIDController(ROTATION_KP, 0, 0),
-            new PIDController(CROSS_TRACK_KP, 0, 0))
+            new PIDController(SmartDashboard.getNumber(TRANSLATION_KP_KEY, TRANSLATION_KP), 0, 0),
+            new PIDController(SmartDashboard.getNumber(ROTATION_KP_KEY, ROTATION_KP), 0, 0),
+            new PIDController(SmartDashboard.getNumber(CROSS_TRACK_KP_KEY, CROSS_TRACK_KP), 0, 0))
         .withDefaultShouldFlip()
         .withPoseReset(drivetrain::resetPose);
   }
@@ -276,7 +291,8 @@ public class RobotContainer {
    * @param pathName file name without extension, from src/main/deploy/autos/paths/
    */
   public Command followPath(String pathName) {
-    return pathFollower.build(new Path(pathName));
+    // Built fresh per run so gains edited in Elastic take effect without a redeploy.
+    return buildPathFollower().build(new Path(pathName));
   }
 
   /**

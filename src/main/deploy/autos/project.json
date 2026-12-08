@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "project_id": "project-20261112000509-cb312a70",
-  "display_name": "Dutchman 2027",
+  "project_id": "workspace-87084a8c-ba03-407f-9faf-531ee0d59dd3",
+  "display_name": "autos",
   "editor_config": {
     "gui": {
       "robot": {
@@ -25,36 +25,31 @@
   },
   "paths": [
     {
-      "path_id": "path-20261203-forward-2ft",
+      "path_id": "path-bc517339-3593-426f-b5e6-36fae77b17b8",
       "display_name": "Forward 2 ft",
-      "file_name": "Forward 2 ft.json",
-      "editor_metadata": {
-        "preview": {
-          "start_pose": {
-            "x_meters": 5.93002,
-            "y_meters": 5.68675,
-            "rotation_radians": 0
-          }
-        },
-        "ranged_constraints": []
-      }
+      "file_name": "Forward 2 ft.json"
     },
     {
-      "path_id": "path-20261112000509-cb312a70",
+      "path_id": "path-0e18049f-2988-44f1-8e6e-abc284bafdd7",
       "display_name": "Forward 7 ft",
-      "file_name": "Forward 7 ft.json",
-      "editor_metadata": {
-        "preview": {
-          "start_pose": {
-            "x_meters": 5.93002,
-            "y_meters": 5.68675,
-            "rotation_radians": 0
-          }
-        },
-        "ranged_constraints": []
-      }
+      "file_name": "Forward 7 ft.json"
+    },
+    {
+      "path_id": "path-11d716bf-f7e8-4418-b1a6-b850d04f09eb",
+      "display_name": "Forward 2 ft algee arm",
+      "file_name": "Forward 2 ft algee arm.json"
     }
   ],
-  "path_groups": [],
+  "path_groups": [
+    {
+      "group_id": "group-6f150365-c45a-4272-92e8-e0768c7ec944",
+      "display_name": "Testing",
+      "path_ids": [
+        "path-bc517339-3593-426f-b5e6-36fae77b17b8",
+        "path-0e18049f-2988-44f1-8e6e-abc284bafdd7",
+        "path-11d716bf-f7e8-4418-b1a6-b850d04f09eb"
+      ]
+    }
+  ],
   "linked_targets": []
 }

@@ -190,8 +190,9 @@ public class RobotContainer {
   }
 
   /**
-   * COMPETITION LAYOUT. Matches the Worlds operator layout so nobody has to relearn it, with the
-   * manual jogs kept on controls the competition layout leaves free.
+   * COMPETITION LAYOUT. The Worlds operator layout, except that L1 and Rest are swapped (D-pad
+   * right = L1, X = Rest; team's call, Dec 2026), so all four coral levels sit on the D-pad. The
+   * manual jogs are kept on controls the competition layout leaves free.
    *
    * <p>Bring-up note: the per-subsystem closed-loop test bindings that used to sit on the face
    * buttons are gone, because the face buttons are scoring poses again. Every mechanism was
@@ -203,9 +204,9 @@ public class RobotContainer {
     operatorController.povUp().onTrue(SetEndeffector.teleopL4(elevator, tikiTorchArm, algaeArm));
     operatorController.povDown().onTrue(SetEndeffector.l3(elevator, tikiTorchArm, algaeArm));
     operatorController.povLeft().onTrue(SetEndeffector.l2(elevator, tikiTorchArm, algaeArm));
-    operatorController.povRight().onTrue(SetEndeffector.rest(elevator, tikiTorchArm, algaeArm));
+    operatorController.povRight().onTrue(SetEndeffector.l1(elevator, tikiTorchArm, algaeArm));
 
-    operatorController.x().onTrue(SetEndeffector.l1(elevator, tikiTorchArm, algaeArm));
+    operatorController.x().onTrue(SetEndeffector.rest(elevator, tikiTorchArm, algaeArm));
     operatorController.a().onTrue(SetEndeffector.floor(elevator, tikiTorchArm, algaeArm));
     operatorController.b().onTrue(SetEndeffector.intake(elevator, tikiTorchArm, algaeArm));
     operatorController.y().onTrue(SetEndeffector.barge(elevator, tikiTorchArm, algaeArm));

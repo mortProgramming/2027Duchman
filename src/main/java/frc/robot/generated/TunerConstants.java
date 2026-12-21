@@ -72,8 +72,15 @@ public class TunerConstants {
                 .withStatorCurrentLimitEnable(true)
         );
     private static final CANcoderConfiguration encoderInitialConfigs = new CANcoderConfiguration();
-    // Configs for the Pigeon 2; leave this null to skip applying Pigeon 2 configs
-    private static final Pigeon2Configuration pigeonConfigs = null;
+    // Configs for the Pigeon 2. Applied in code (Dec 2026) instead of null: with null the Pigeon
+    // ran on whatever mount pose / gyro trim was last saved to it in Tuner X, and it read only
+    // 291 deg for one full by-hand turn. The Pigeon is mounted flat, so the mount pose is zero and
+    // the gyro trim is cleared. Regenerating this file from Tuner X will put the null back.
+    private static final Pigeon2Configuration pigeonConfigs = new Pigeon2Configuration()
+        .withMountPose(
+            new MountPoseConfigs().withMountPoseYaw(0).withMountPosePitch(0).withMountPoseRoll(0))
+        .withGyroTrim(
+            new GyroTrimConfigs().withGyroScalarX(0).withGyroScalarY(0).withGyroScalarZ(0));
 
     // CAN bus that the devices are located on;
     // All swerve devices must share the same CAN bus

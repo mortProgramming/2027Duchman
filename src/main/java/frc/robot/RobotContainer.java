@@ -145,14 +145,20 @@ public class RobotContainer {
     // BLine floor tests, straight ahead, named by distance. Speeds are limited in each path file
     // (path limits override config.json). BLine files are in metres; the distances are exact feet.
     // Forward 2 ft: 0.6096 m at 0.5 m/s (1.6 ft/s), 1.0 m/s^2. Needs about 3 ft clear.
-    autoChooser.addOption("BLine test: Forward 2 ft", blinePathAuto("Forward 2 ft"));
+    autoChooser.addOption("BLine test: Forward 2 ft", blineTestAuto("Forward 2 ft"));
     // Forward 7 ft: 2.1336 m at 1.0 m/s (3.3 ft/s), 1.5 m/s^2. Needs about 9 ft clear.
-    autoChooser.addOption("BLine test: Forward 7 ft", blinePathAuto("Forward 7 ft"));
-    // Spin 360: one full counter-clockwise turn, 90 deg per quarter, while creeping 2 ft forward.
-    // Turning is capped at the driver's slow-mode rate (40.5 deg/s), so it takes about 10 s; the
-    // crawl (0.06 m/s) is what paces it, because BLine spreads the turn over path progress.
-    // Starts by turning to field heading 0, so press R1 with the robot facing away first.
-    autoChooser.addOption("BLine test: Spin 360", blinePathAuto("Spin 360"));
+    autoChooser.addOption("BLine test: Forward 7 ft", blineTestAuto("Forward 7 ft"));
+    // Spin 360: one full counter-clockwise turn, 90 deg per quarter, while driving 2 ft forward at
+    // 0.2 m/s (about 3.5 s). BLine spreads the turn over path progress, so the turn has to keep up
+    // with the drive: capped at the driver's medium-mode rate (135 deg/s). Don't drive much slower:
+    // with drive kS = 0 the wheels never broke free at 0.06 m/s, so neither move started.
+    autoChooser.addOption("BLine test: Spin 360", blineTestAuto("Spin 360"));
+    // Mill loop: a 14 ft x 6 ft rectangle on the mill carpet (27.5 x 15 ft), drawn on the "Mill
+    // carpet" field in BLine Web. Starts and ends at (3 ft, 3 ft) facing +X: forward 14 ft, strafe
+    // left 6 ft turning to 90 deg, back 14 ft sideways, home turning to 0. 1.0 m/s, 90 deg/s, about
+    // 13 s. Tape the start spot and measure how far from it the robot stops. BLUE alliance only:
+    // the follower flips red paths with the full field size, which is off the carpet.
+    autoChooser.addOption("Mill: Loop", blineTestAuto("Mill loop"));
     SmartDashboard.putData("Auto Chooser", autoChooser);
 
     // BLine tuning. The gains start at the Constants values every boot and can be edited in
@@ -323,6 +329,22 @@ public class RobotContainer {
             },
             Set.of(drivetrain)),
         drivetrain.applyRequest(() -> idle));
+  }
+
+  /**
+   * A BLine path for shop testing: first sets the heading exactly as R1 does, so the path's
+   * "forward" is wherever the robot is facing when auto starts. Without this a robot that wasn't
+   * lined up with R1 first turns to the path's start heading and drives off its line (Spin 360
+   * went 360 + 90 that way). Field paths must not use this: they need the real field heading.
+   */
+  private Command blineTestAuto(String pathName) {
+    return Commands.sequence(
+        drivetrain.runOnce(
+            () -> {
+              drivetrain.seedFieldCentric();
+              vision.requestReseed();
+            }),
+        blinePathAuto(pathName));
   }
 
   /** Faces away from the wall, creeps forward, then holds the drivetrain for the rest of auto. */

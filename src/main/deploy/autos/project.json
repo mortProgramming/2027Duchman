@@ -43,6 +43,11 @@
       "path_id": "path-5f3c0e2a-9d41-4b7e-a2c6-7e1d0b9a3f58",
       "display_name": "Spin 360",
       "file_name": "Spin 360.json"
+    },
+    {
+      "path_id": "path-6362a77e-6359-4de4-8832-06efe9da9771",
+      "display_name": "Mill loop",
+      "file_name": "Mill loop.json"
     }
   ],
   "path_groups": [
@@ -54,6 +59,13 @@
         "path-0e18049f-2988-44f1-8e6e-abc284bafdd7",
         "path-11d716bf-f7e8-4418-b1a6-b850d04f09eb",
         "path-5f3c0e2a-9d41-4b7e-a2c6-7e1d0b9a3f58"
+      ]
+    },
+    {
+      "group_id": "group-c9bf08be-d3d9-4b6e-b627-804ba2e96def",
+      "display_name": "Mill",
+      "path_ids": [
+        "path-6362a77e-6359-4de4-8832-06efe9da9771"
       ]
     }
   ],

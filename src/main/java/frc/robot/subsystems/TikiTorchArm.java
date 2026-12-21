@@ -1,5 +1,6 @@
 package frc.robot.subsystems;
 
+import static frc.robot.Constants.CanConstants.MECHANISM_CAN_BUS;
 import static frc.robot.Constants.TikiTorchArmConstants.ARM_ROT_CONSTRAINTS;
 import static frc.robot.Constants.TikiTorchArmConstants.CURRENT_LIMIT_AMPS;
 import static frc.robot.Constants.TikiTorchArmConstants.MAX_DEGREES;
@@ -24,10 +25,10 @@ import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkMaxConfig;
 
-import edu.wpi.first.math.controller.ArmFeedforward;
-import edu.wpi.first.math.controller.ProfiledPIDController;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import org.wpilib.math.controller.ArmFeedforward;
+import org.wpilib.math.controller.ProfiledPIDController;
+import org.wpilib.telemetry.Telemetry;
+import org.wpilib.command2.SubsystemBase;
 
 /**
  * Tiki torch arm, the coral end effector: one NEO 550 with an absolute encoder on the data port.
@@ -41,7 +42,7 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
  * assisting rather than opposing over the working range.
  */
 public class TikiTorchArm extends SubsystemBase {
-  private final SparkMax motor = new SparkMax(MOTOR_ID, MotorType.kBrushless);
+  private final SparkMax motor = new SparkMax(MECHANISM_CAN_BUS, MOTOR_ID, MotorType.kBrushless);
 
   private final ProfiledPIDController controller =
       new ProfiledPIDController(ROT_KP, ROT_KI, ROT_KD, ARM_ROT_CONSTRAINTS);
@@ -77,11 +78,11 @@ public class TikiTorchArm extends SubsystemBase {
     if (degrees <= MIN_DEGREES && output < 0) {
       output = 0;
     }
-    // set(), not setVoltage() — matches Worlds. Not battery-compensated.
-    motor.set(output);
+    // setThrottle() (was set()), not setVoltage() — matches Worlds. Not battery-compensated.
+    motor.setThrottle(output);
 
-    SmartDashboard.putNumber("TikiTorchArm/Degrees", getDegrees());
-    SmartDashboard.putNumber("TikiTorchArm/VelocityDegPerSec", getVelocityDegrees());
+    Telemetry.log("TikiTorchArm/Degrees", getDegrees());
+    Telemetry.log("TikiTorchArm/VelocityDegPerSec", getVelocityDegrees());
   }
   public void setArmSpeed(double speed) {
     this.armSpeed = speed;
@@ -106,11 +107,11 @@ public class TikiTorchArm extends SubsystemBase {
   }
 
   public double getEncoderRotations() {
-    return 1 - motor.getAbsoluteEncoder().getPosition();
+    return 1 - motor.getAbsoluteEncoder().getPosition().get();
   }
 
   public double getVelocityDegrees() {
-    return motor.getAbsoluteEncoder().getVelocity() * 360;
+    return motor.getAbsoluteEncoder().getVelocity().get() * 360;
   }
 
   public ProfiledPIDController getController() {

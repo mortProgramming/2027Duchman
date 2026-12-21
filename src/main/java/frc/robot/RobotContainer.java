@@ -21,22 +21,25 @@ import static frc.robot.Constants.OperatorConstants.OPERATOR_CONTROLLER_PORT;
 
 import com.ctre.phoenix6.swerve.SwerveRequest;
 
-import frc.robot.lib.BLine.FollowPath;
-import frc.robot.lib.BLine.Path;
+import bline.commands.FollowPathV2;
+import bline.following.DriveType;
+import bline.path.Path;
 
 import java.util.Set;
 
-import edu.wpi.first.math.controller.PIDController;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Commands;
-import edu.wpi.first.wpilibj2.command.button.CommandPS4Controller;
-import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
-import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
-import edu.wpi.first.wpilibj2.command.button.Trigger;
+import org.wpilib.math.controller.PIDController;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.driverstation.DriverStationErrors;
+import org.wpilib.tunable.Selectable;
+import org.wpilib.telemetry.Telemetry;
+import org.wpilib.tunable.TunableDouble;
+import org.wpilib.tunable.Tunables;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.Commands;
+import org.wpilib.command2.button.CommandDualSenseController;
+import org.wpilib.command2.button.CommandXboxController;
+import org.wpilib.command2.button.RobotModeTriggers;
+import org.wpilib.command2.button.Trigger;
 
 import frc.robot.commands.MoveTikiTorchArm;
 import frc.robot.commands.Climb;
@@ -66,10 +69,9 @@ import frc.robot.subsystems.Vision;
  * Binds hardware to commands.
  *
  * <p>Two controllers, two different classes, because they are two different physical pads. The
- * driver uses a PlayStation controller on port 0, so it needs CommandPS4Controller: read through
- * CommandXboxController, a PlayStation pad reports axis 4 as the R2 trigger, which rests at -1 and
- * drove the robot with nobody touching it. The operator uses an Xbox pad on port 1. Do not unify
- * these classes without swapping the hardware to match.
+ * driver uses a PS5 (DualSense) controller on port 0, the operator an Xbox pad on port 1. The 2027
+ * Driver Station gives every pad the same axis and button numbers, so a wrong class no longer drives
+ * the robot by itself the way it did on the roboRIO, but keep them matched to the hardware anyway.
  *
  * <p>Subsystems are constructed here and passed into commands, rather than reached through
  * singletons the way the 2025 code did.
@@ -86,18 +88,18 @@ public class RobotContainer {
   private final Lights lights = new Lights();
   private final Vision vision = new Vision(drivetrain);
 
-  private final CommandPS4Controller driverController =
-      new CommandPS4Controller(DRIVER_CONTROLLER_PORT);
+  private final CommandDualSenseController driverController =
+      new CommandDualSenseController(DRIVER_CONTROLLER_PORT);
   private final CommandXboxController operatorController =
       new CommandXboxController(OPERATOR_CONTROLLER_PORT);
 
-  private final Telemetry logger = new Telemetry(MAX_SPEED_MPS);
-  private final SendableChooser<Command> autoChooser = new SendableChooser<>();
+  private final SwerveTelemetry logger = new SwerveTelemetry(MAX_SPEED_MPS);
+  private final Selectable<Command> autoChooser = new Selectable<>();
 
-  /** Elastic keys for the BLine follower gains. Read each time a path auto starts. */
-  private static final String TRANSLATION_KP_KEY = "BLine/TranslationKP";
-  private static final String ROTATION_KP_KEY = "BLine/RotationKP";
-  private static final String CROSS_TRACK_KP_KEY = "BLine/CrossTrackKP";
+  /** BLine follower gains, editable from the dashboard. Read each time a path auto starts. */
+  private final TunableDouble translationKp = Tunables.addDouble("BLine/TranslationKP", TRANSLATION_KP);
+  private final TunableDouble rotationKp = Tunables.addDouble("BLine/RotationKP", ROTATION_KP);
+  private final TunableDouble crossTrackKp = Tunables.addDouble("BLine/CrossTrackKP", CROSS_TRACK_KP);
 
   /* Diagnostic requests, held rather than latched. */
   private final SwerveRequest.SwerveDriveBrake brake = new SwerveRequest.SwerveDriveBrake();
@@ -107,6 +109,14 @@ public class RobotContainer {
   private final TeleopSwerve teleopSwerve;
 
   public RobotContainer() {
+    // WPILib 2027 pads apply their own 0.1 deadband. TeleopSwerve and the jog bindings already do, so
+    // turn the built-in one off or it is applied twice and the sticks feel dead near the centre.
+    driverController.getController().setLeftXDeadband(0);
+    driverController.getController().setLeftYDeadband(0);
+    driverController.getController().setRightXDeadband(0);
+    operatorController.getController().setLeftYDeadband(0);
+    operatorController.getController().setRightYDeadband(0);
+
     // L1 held = robot-relative driving; released = field-relative.
     teleopSwerve =
         new TeleopSwerve(
@@ -140,33 +150,36 @@ public class RobotContainer {
     // that finishes early releases the drivetrain while the robot is still enabled, and
     // CommandScheduler immediately re-schedules the default command, TeleopSwerve, which reads the
     // live sticks.
-    autoChooser.setDefaultOption("Do Nothing", drivetrain.applyRequest(() -> idle));
-    autoChooser.addOption("Drive Forward 5s", driveForwardAuto());
+    autoChooser.addDefault("Do Nothing", drivetrain.applyRequest(() -> idle));
+    autoChooser.add("Drive Forward 5s", driveForwardAuto());
     // BLine floor tests, straight ahead, named by distance. Speeds are limited in each path file
     // (path limits override config.json). BLine files are in metres; the distances are exact feet.
     // Forward 2 ft: 0.6096 m at 0.5 m/s (1.6 ft/s), 1.0 m/s^2. Needs about 3 ft clear.
-    autoChooser.addOption("BLine test: Forward 2 ft", blinePathAuto("Forward 2 ft"));
+    autoChooser.add("BLine test: Forward 2 ft", blineTestAuto("Forward 2 ft"));
     // Forward 7 ft: 2.1336 m at 1.0 m/s (3.3 ft/s), 1.5 m/s^2. Needs about 9 ft clear.
-    autoChooser.addOption("BLine test: Forward 7 ft", blinePathAuto("Forward 7 ft"));
-    // Spin 360: one full counter-clockwise turn, 90 deg per quarter, while creeping 2 ft forward.
-    // Turning is capped at the driver's slow-mode rate (40.5 deg/s), so it takes about 10 s; the
-    // crawl (0.06 m/s) is what paces it, because BLine spreads the turn over path progress.
-    // Starts by turning to field heading 0, so press R1 with the robot facing away first.
-    autoChooser.addOption("BLine test: Spin 360", blinePathAuto("Spin 360"));
-    SmartDashboard.putData("Auto Chooser", autoChooser);
+    autoChooser.add("BLine test: Forward 7 ft", blineTestAuto("Forward 7 ft"));
+    // Spin 360: one full counter-clockwise turn, 90 deg per quarter, while driving 2 ft forward at
+    // 0.2 m/s (about 3.5 s). BLine spreads the turn over path progress, so the turn has to keep up
+    // with the drive: capped at the driver's medium-mode rate (135 deg/s). Don't drive much slower:
+    // with drive kS = 0 the wheels never broke free at 0.06 m/s, so neither move started.
+    autoChooser.add("BLine test: Spin 360", blineTestAuto("Spin 360"));
+    // Mill loop: a 14 ft x 6 ft rectangle on the mill carpet (27.5 x 15 ft), drawn on the "Mill
+    // carpet" field in BLine Web. Starts and ends at (3 ft, 3 ft) facing +X: forward 14 ft, strafe
+    // left 6 ft turning to 90 deg, back 14 ft sideways, home turning to 0. 1.0 m/s, 90 deg/s, about
+    // 13 s. Tape the start spot and measure how far from it the robot stops. BLUE alliance only:
+    // the follower flips red paths with the full field size, which is off the carpet.
+    autoChooser.add("Mill: Loop", blineTestAuto("Mill loop"));
+    Tunables.publish("Auto Chooser", autoChooser);
 
-    // BLine tuning. The gains start at the Constants values every boot and can be edited in
-    // Elastic between runs; the next path auto picks them up. Copy the tuned numbers back into
-    // BLineConstants, or they are lost on the next reboot.
-    SmartDashboard.putNumber(TRANSLATION_KP_KEY, TRANSLATION_KP);
-    SmartDashboard.putNumber(ROTATION_KP_KEY, ROTATION_KP);
-    SmartDashboard.putNumber(CROSS_TRACK_KP_KEY, CROSS_TRACK_KP);
+    // BLine tuning. The gains (translationKp and friends above) start at the Constants values every
+    // boot and can be edited on the dashboard between runs; the next path auto picks them up. Copy
+    // the tuned numbers back into BLineConstants, or they are lost on the next reboot.
     // BLine's own readouts while following (FollowPath/crossTrackError, rotationErrorDeg,
     // remainingPathDistanceMeters, translationControllerOutput, finished...).
-    FollowPath.setDoubleLoggingConsumer(
-        entry -> SmartDashboard.putNumber(entry.getFirst(), entry.getSecond()));
-    FollowPath.setBooleanLoggingConsumer(
-        entry -> SmartDashboard.putBoolean(entry.getFirst(), entry.getSecond()));
+    FollowPathV2.setDoubleLoggingConsumer(
+        entry -> Telemetry.log(entry.getFirst(), entry.getSecond()));
+    FollowPathV2.setBooleanLoggingConsumer(
+        entry -> Telemetry.log(entry.getFirst(), entry.getSecond()));
   }
 
   private Command setSpeedLevel(SpeedLevel level) {
@@ -199,8 +212,8 @@ public class RobotContainer {
     driverController.circle().onTrue(setSpeedLevel(SpeedLevel.FAST));
 
     // Deep climb stays on the driver pad, as at Worlds. The person watching the cage runs it.
-    driverController.povRight().onTrue(Climb.up(climber));
-    driverController.povLeft().onTrue(Climb.down(climber));
+    driverController.dpadRight().onTrue(Climb.up(climber));
+    driverController.dpadLeft().onTrue(Climb.down(climber));
 
     // Hold the configured neutral mode while disabled instead of coasting freely.
     RobotModeTriggers.disabled()
@@ -221,17 +234,17 @@ public class RobotContainer {
    */
   private void configureOperatorBindings() {
     // ---- Scoring poses. Each moves elevator + both arms through the staged clearance sequence ----
-    operatorController.povUp().onTrue(SetEndeffector.teleopL4(elevator, tikiTorchArm, algaeArm));
-    operatorController.povDown().onTrue(SetEndeffector.l3(elevator, tikiTorchArm, algaeArm));
-    operatorController.povLeft().onTrue(SetEndeffector.l2(elevator, tikiTorchArm, algaeArm));
-    operatorController.povRight().onTrue(SetEndeffector.l1(elevator, tikiTorchArm, algaeArm));
+    operatorController.dpadUp().onTrue(SetEndeffector.teleopL4(elevator, tikiTorchArm, algaeArm));
+    operatorController.dpadDown().onTrue(SetEndeffector.l3(elevator, tikiTorchArm, algaeArm));
+    operatorController.dpadLeft().onTrue(SetEndeffector.l2(elevator, tikiTorchArm, algaeArm));
+    operatorController.dpadRight().onTrue(SetEndeffector.l1(elevator, tikiTorchArm, algaeArm));
 
     operatorController.x().onTrue(SetEndeffector.rest(elevator, tikiTorchArm, algaeArm));
     operatorController.a().onTrue(SetEndeffector.floor(elevator, tikiTorchArm, algaeArm));
     operatorController.b().onTrue(SetEndeffector.intake(elevator, tikiTorchArm, algaeArm));
     operatorController.y().onTrue(SetEndeffector.barge(elevator, tikiTorchArm, algaeArm));
-    operatorController.back().onTrue(SetEndeffector.lowAlgae(elevator, tikiTorchArm, algaeArm));
-    operatorController.start().onTrue(SetEndeffector.highAlgae(elevator, tikiTorchArm, algaeArm));
+    operatorController.view().onTrue(SetEndeffector.lowAlgae(elevator, tikiTorchArm, algaeArm));
+    operatorController.menu().onTrue(SetEndeffector.highAlgae(elevator, tikiTorchArm, algaeArm));
 
     // ---- Rollers. Triggers and bumpers, held ----
     operatorController.rightTrigger(0.25).whileTrue(VelocityTikiTorchRoller.intake(tikiTorchRoller));
@@ -259,13 +272,13 @@ public class RobotContainer {
    *
    * <p>BLine wants four plain accessors — pose, measured speeds, a speeds consumer, and a pose
    * reset. CTRE exposes the first two on {@code getState()} and the last directly; the consumer
-   * is an {@code ApplyRobotSpeeds} request, which is the robot-relative entry point the follower
+   * is an {@code ApplyRobotVelocity} request, which is the robot-relative entry point the follower
    * expects.
    *
    * <p>{@code withDefaultShouldFlip()} mirrors paths for the red alliance using the Driver
    * Station, so one authored path serves both sides.
    */
-  private FollowPath.Builder buildPathFollower() {
+  private FollowPathV2.Builder buildPathFollower() {
     Path.setDefaultGlobalConstraints(
         new Path.DefaultGlobalConstraints(
             MAX_VELOCITY_MPS,
@@ -276,18 +289,19 @@ public class RobotContainer {
             END_ROTATION_TOLERANCE_DEG,
             INTERMEDIATE_HANDOFF_RADIUS_METERS));
 
-    SwerveRequest.ApplyRobotSpeeds autoDrive = new SwerveRequest.ApplyRobotSpeeds();
+    SwerveRequest.ApplyRobotVelocity autoDrive = new SwerveRequest.ApplyRobotVelocity();
 
-    return new FollowPath.Builder(
+    return new FollowPathV2.Builder(
+            DriveType.SWERVE,
             drivetrain,
             () -> drivetrain.getState().Pose,
-            () -> drivetrain.getState().Speeds,
-            speeds -> drivetrain.setControl(autoDrive.withSpeeds(speeds)),
-            new PIDController(SmartDashboard.getNumber(TRANSLATION_KP_KEY, TRANSLATION_KP), 0, 0),
-            new PIDController(SmartDashboard.getNumber(ROTATION_KP_KEY, ROTATION_KP), 0, 0),
-            new PIDController(SmartDashboard.getNumber(CROSS_TRACK_KP_KEY, CROSS_TRACK_KP), 0, 0))
-        .withDefaultShouldFlip()
-        .withPoseReset(drivetrain::resetPose);
+            drivetrain::resetPose,
+            () -> drivetrain.getState().Velocity,
+            velocity -> drivetrain.setControl(autoDrive.withVelocity(velocity)),
+            new PIDController(translationKp.get(), 0, 0),
+            new PIDController(rotationKp.get(), 0, 0),
+            new PIDController(crossTrackKp.get(), 0, 0))
+        .withDefaultShouldFlip();
   }
 
   /**
@@ -297,7 +311,7 @@ public class RobotContainer {
    */
   public Command followPath(String pathName) {
     // Built fresh per run so gains edited in Elastic take effect without a redeploy.
-    return buildPathFollower().build(new Path(pathName));
+    return buildPathFollower().build(new Path(pathName)).withPoseReset();
   }
 
   /**
@@ -316,13 +330,29 @@ public class RobotContainer {
               try {
                 return followPath(pathName);
               } catch (RuntimeException e) {
-                DriverStation.reportError(
+                DriverStationErrors.reportError(
                     "BLine path '" + pathName + "' failed to load: " + e.getMessage(), false);
                 return Commands.none();
               }
             },
             Set.of(drivetrain)),
         drivetrain.applyRequest(() -> idle));
+  }
+
+  /**
+   * A BLine path for shop testing: first sets the heading exactly as R1 does, so the path's
+   * "forward" is wherever the robot is facing when auto starts. Without this a robot that wasn't
+   * lined up with R1 first turns to the path's start heading and drives off its line (Spin 360
+   * went 360 + 90 that way). Field paths must not use this: they need the real field heading.
+   */
+  private Command blineTestAuto(String pathName) {
+    return Commands.sequence(
+        drivetrain.runOnce(
+            () -> {
+              drivetrain.seedFieldCentric();
+              vision.requestReseed();
+            }),
+        blinePathAuto(pathName));
   }
 
   /** Faces away from the wall, creeps forward, then holds the drivetrain for the rest of auto. */
@@ -333,7 +363,7 @@ public class RobotContainer {
         // Without this, vision rejected every reading for the rest of the match as a jump.
         drivetrain.runOnce(
             () -> {
-              drivetrain.seedFieldCentric(Rotation2d.kZero);
+              drivetrain.seedFieldCentric(Rotation2d.ZERO);
               vision.requestReseed();
             }),
         drivetrain

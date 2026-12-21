@@ -22,9 +22,9 @@ import static frc.robot.Constants.TikiTorchArmConstants.L2_SCORE;
 import static frc.robot.Constants.TikiTorchArmConstants.L3_SCORE;
 import static frc.robot.Constants.TikiTorchArmConstants.L4_SCORE;
 
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.ParallelCommandGroup;
-import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.ParallelCommandGroup;
+import org.wpilib.command2.SequentialCommandGroup;
 
 import frc.robot.subsystems.AlgaeArm;
 import frc.robot.subsystems.Elevator;

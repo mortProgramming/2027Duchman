@@ -12,9 +12,8 @@ import static frc.robot.Constants.TikiTorchArmConstants.REST;
 
 import java.util.Set;
 
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Commands;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.Commands;
 
 import frc.robot.subsystems.TikiTorchArm;
 
@@ -32,7 +31,7 @@ public class SetTikiTorchArm extends Command {
     // Clamped to the travel limits. See the note in SetAlgaeArm on why the target is clamped
     // rather than the motor output.
     this.setpoint =
-        clampToTravel ? MathUtil.clamp(setpoint, MIN_DEGREES, MAX_DEGREES) : setpoint;
+        clampToTravel ? Math.clamp(setpoint, MIN_DEGREES, MAX_DEGREES) : setpoint;
     addRequirements(tikiTorchArm);
   }
 

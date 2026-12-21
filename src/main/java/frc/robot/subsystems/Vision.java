@@ -1,7 +1,7 @@
 package frc.robot.subsystems;
 
 import static frc.robot.Constants.VisionConstants.CAMERA_DIRECT_ELASTIC_NAME;
-import static frc.robot.Constants.VisionConstants.CAMERA_RIO_ELASTIC_NAME;
+import static frc.robot.Constants.VisionConstants.CAMERA_RELAY_ELASTIC_NAME;
 import static frc.robot.Constants.VisionConstants.CAMERA_FORWARD_METERS;
 import static frc.robot.Constants.VisionConstants.CAMERA_NAME;
 import static frc.robot.Constants.VisionConstants.CAMERA_PITCH_DEG;
@@ -14,6 +14,7 @@ import static frc.robot.Constants.VisionConstants.CAMERA_YAW_DEG;
 import static frc.robot.Constants.VisionConstants.MAX_POSE_JUMP_METERS;
 import static frc.robot.Constants.VisionConstants.MAX_TAG_DISTANCE_METERS;
 import static frc.robot.Constants.VisionConstants.MAX_YAW_RATE_DEG_PER_SEC;
+import static frc.robot.Constants.VisionConstants.ROBOT_USB_ADDRESS;
 import static frc.robot.Constants.VisionConstants.USE_VISION_ODOMETRY;
 import static frc.robot.Constants.VisionConstants.VISION_IN_AUTO;
 import static frc.robot.Constants.VisionConstants.VISION_HEADING_STD_DEV_RAD;
@@ -24,23 +25,24 @@ import java.util.List;
 
 import com.ctre.phoenix6.swerve.SwerveDrivetrain.SwerveDriveState;
 
-import edu.wpi.first.cscore.HttpCamera;
-import edu.wpi.first.cscore.MjpegServer;
-import edu.wpi.first.math.Matrix;
-import edu.wpi.first.math.VecBuilder;
-import edu.wpi.first.math.numbers.N1;
-import edu.wpi.first.math.numbers.N3;
-import edu.wpi.first.networktables.DoubleArrayPublisher;
-import edu.wpi.first.networktables.NetworkTable;
-import edu.wpi.first.networktables.NetworkTableInstance;
-import edu.wpi.first.networktables.Publisher;
-import edu.wpi.first.networktables.StringArrayPublisher;
-import edu.wpi.first.networktables.StringPublisher;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Commands;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import org.wpilib.vision.camera.HttpCamera;
+import org.wpilib.vision.camera.MjpegServer;
+import org.wpilib.math.linalg.Matrix;
+import org.wpilib.math.linalg.VecBuilder;
+import org.wpilib.math.numbers.N1;
+import org.wpilib.math.numbers.N3;
+import org.wpilib.networktables.DoubleArrayPublisher;
+import org.wpilib.networktables.NetworkTable;
+import org.wpilib.networktables.NetworkTableInstance;
+import org.wpilib.networktables.Publisher;
+import org.wpilib.networktables.StringArrayPublisher;
+import org.wpilib.networktables.StringPublisher;
+import org.wpilib.driverstation.RobotState;
+import org.wpilib.telemetry.Telemetry;
+import org.wpilib.tunable.Tunables;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.Commands;
+import org.wpilib.command2.SubsystemBase;
 
 import frc.robot.util.LimelightHelpers;
 
@@ -125,18 +127,18 @@ public class Vision extends SubsystemBase {
 
     publishCameraStream();
 
-    // Shows as a button in Elastic (drag in SmartDashboard/Vision/Seed heading from tag).
-    SmartDashboard.putData("Vision/Seed heading from tag", seedHeadingFromTagCommand());
+    // Shows as a button in Elastic (drag in Tunables/Vision/Seed heading from tag).
+    Tunables.publish("Vision/Seed heading from tag", seedHeadingFromTagCommand());
   }
 
   /**
    * Makes the Limelight's video show in Elastic whether the laptop is on the radio or only on the
-   * rio's USB cable.
+   * robot's USB cable.
    *
-   * <p>The rio relays the stream on port 1181. Two Elastic camera entries, one per route, so it is
+   * <p>SystemCore relays the stream on port 1181. Two Elastic camera entries, one per route, so it is
    * obvious which one is in use: <b>11</b> = normal (straight from the Limelight, 10.0.11.11,
-   * needs the laptop on the radio) and <b>12</b> = rio (relayed, 172.22.11.2, works over the rio's
-   * USB cable). An earlier version put both addresses in one entry and let Elastic fall back,
+   * needs the laptop on the radio) and <b>12</b> = relayed ({@code ROBOT_USB_ADDRESS}, works
+   * over the USB cable). An earlier version put both addresses in one entry and let Elastic fall back,
    * which worked but made it unclear which feed was showing.
    *
    * <p><b>Why not "limelight-front":</b> the Limelight publishes its own
@@ -150,8 +152,8 @@ public class Vision extends SubsystemBase {
    * last one it drops in as a box of plain text fields instead of a video widget, so description
    * is published too.
    *
-   * <p>The relay only pulls frames from the Limelight while someone is watching: measured about
-   * 18 fps over USB for about 10% of the rio's CPU, with no loop overruns.
+   * <p>The relay only pulls frames from the Limelight while someone is watching. The relay was measured
+   * on the roboRIO (18 fps over USB, 10% CPU); not yet tried on SystemCore.
    */
   private void publishCameraStream() {
     limelightCamera = new HttpCamera(CAMERA_NAME, CAMERA_STREAM_URL);
@@ -163,9 +165,9 @@ public class Vision extends SubsystemBase {
         CAMERA_STREAM_URL,
         "Limelight direct (10.0.11.11) - laptop must be on the radio");
     publishCameraEntry(
-        CAMERA_RIO_ELASTIC_NAME,
-        "http://172.22.11.2:" + CAMERA_RELAY_PORT + "/?action=stream",
-        "Limelight relayed through the rio (172.22.11.2) - works over the rio USB cable");
+        CAMERA_RELAY_ELASTIC_NAME,
+        "http://" + ROBOT_USB_ADDRESS + ":" + CAMERA_RELAY_PORT + "/?action=stream",
+        "Limelight relayed through SystemCore (" + ROBOT_USB_ADDRESS + ") - works over USB");
   }
 
   /** One Elastic camera entry with a single stream address. */
@@ -235,11 +237,11 @@ public class Vision extends SubsystemBase {
     double yawDegrees = state.Pose.getRotation().getDegrees();
     robotOrientation.set(new double[] {yawDegrees, 0, 0, 0, 0, 0});
     NetworkTableInstance.getDefault().flush();
-    SmartDashboard.putNumber("Vision/SentYawDeg", yawDegrees);
+    Telemetry.log("Vision/SentYawDeg", yawDegrees);
     // The Limelight reports the yaw it is actually using as imu[0]. With IMU mode 0 this must match
     // SentYawDeg; if it doesn't, the heading is not reaching the camera and MegaTag2 returns nothing.
     double[] limelightImu = LimelightHelpers.getLimelightNTDoubleArray(CAMERA_NAME, "imu");
-    SmartDashboard.putNumber(
+    Telemetry.log(
         "Vision/LimelightYawDeg", limelightImu.length > 0 ? limelightImu[0] : Double.NaN);
 
     LimelightHelpers.PoseEstimate estimate =
@@ -249,7 +251,7 @@ public class Vision extends SubsystemBase {
     boolean wouldAccept = rejectReason.isEmpty();
 
     if (wouldAccept && USE_VISION_ODOMETRY) {
-      if (!seeded || DriverStation.isDisabled()) {
+      if (!seeded || RobotState.isDisabled()) {
         // Heading is untouched: it comes from the gyro, and MegaTag2's heading is that same gyro.
         drivetrain.resetTranslation(estimate.pose.getTranslation());
         seeded = true;
@@ -284,7 +286,7 @@ public class Vision extends SubsystemBase {
     if (estimate == null || estimate.tagCount == 0) {
       return "No tags";
     }
-    if (DriverStation.isAutonomous() && !VISION_IN_AUTO) {
+    if (RobotState.isAutonomous() && !VISION_IN_AUTO) {
       return "Vision paused in autonomous (VISION_IN_AUTO)";
     }
     if (!headingSet) {
@@ -299,10 +301,10 @@ public class Vision extends SubsystemBase {
     if (estimate.avgTagDist > MAX_TAG_DISTANCE_METERS) {
       return "Tag too far";
     }
-    if (Math.abs(Math.toDegrees(state.Speeds.omegaRadiansPerSecond)) > MAX_YAW_RATE_DEG_PER_SEC) {
+    if (Math.abs(Math.toDegrees(state.Velocity.omega)) > MAX_YAW_RATE_DEG_PER_SEC) {
       return "Spinning too fast";
     }
-    if (seeded && DriverStation.isEnabled()) {
+    if (seeded && RobotState.isEnabled()) {
       double jump = estimate.pose.getTranslation().getDistance(state.Pose.getTranslation());
       if (jump > MAX_POSE_JUMP_METERS) {
         return "Jump from odometry too big";
@@ -313,18 +315,18 @@ public class Vision extends SubsystemBase {
 
   private void publishDiagnostics(
       LimelightHelpers.PoseEstimate estimate, boolean wouldAccept, String rejectReason) {
-    SmartDashboard.putBoolean("Vision/HasTarget", hasTarget());
-    SmartDashboard.putNumber("Vision/TagID", getTagId());
-    SmartDashboard.putNumber("Vision/TX", LimelightHelpers.getTX(CAMERA_NAME));
-    SmartDashboard.putNumber("Vision/TY", LimelightHelpers.getTY(CAMERA_NAME));
+    Telemetry.log("Vision/HasTarget", hasTarget());
+    Telemetry.log("Vision/TagID", getTagId());
+    Telemetry.log("Vision/TX", LimelightHelpers.getTX(CAMERA_NAME));
+    Telemetry.log("Vision/TY", LimelightHelpers.getTY(CAMERA_NAME));
 
     boolean hasEstimate = estimate != null && estimate.tagCount > 0;
-    SmartDashboard.putNumber("Vision/TagCount", estimate != null ? estimate.tagCount : 0);
+    Telemetry.log("Vision/TagCount", estimate != null ? estimate.tagCount : 0);
     if (hasEstimate) {
-      SmartDashboard.putNumber("Vision/AvgTagDistance", estimate.avgTagDist);
-      SmartDashboard.putNumber("Vision/EstimatedX", estimate.pose.getX());
-      SmartDashboard.putNumber("Vision/EstimatedY", estimate.pose.getY());
-      SmartDashboard.putNumber("Vision/EstimatedHeadingDeg", estimate.pose.getRotation().getDegrees());
+      Telemetry.log("Vision/AvgTagDistance", estimate.avgTagDist);
+      Telemetry.log("Vision/EstimatedX", estimate.pose.getX());
+      Telemetry.log("Vision/EstimatedY", estimate.pose.getY());
+      Telemetry.log("Vision/EstimatedHeadingDeg", estimate.pose.getRotation().getDegrees());
       fieldVisionPose.set(
           new double[] {
             estimate.pose.getX(), estimate.pose.getY(), estimate.pose.getRotation().getDegrees()
@@ -334,13 +336,13 @@ public class Vision extends SubsystemBase {
     }
 
     // WouldAccept/RejectReason work with odometry feeding off, so the guards can be checked first.
-    SmartDashboard.putBoolean("Vision/WouldAccept", wouldAccept);
-    SmartDashboard.putString("Vision/RejectReason", rejectReason);
-    SmartDashboard.putBoolean("Vision/Seeded", seeded);
-    SmartDashboard.putBoolean("Vision/HeadingSet", headingSet);
-    SmartDashboard.putBoolean("Vision/FeedingOdometry", USE_VISION_ODOMETRY);
-    SmartDashboard.putNumber("Vision/Accepted", acceptedCount);
-    SmartDashboard.putNumber("Vision/Rejected", rejectedCount);
+    Telemetry.log("Vision/WouldAccept", wouldAccept);
+    Telemetry.log("Vision/RejectReason", rejectReason);
+    Telemetry.log("Vision/Seeded", seeded);
+    Telemetry.log("Vision/HeadingSet", headingSet);
+    Telemetry.log("Vision/FeedingOdometry", USE_VISION_ODOMETRY);
+    Telemetry.log("Vision/Accepted", acceptedCount);
+    Telemetry.log("Vision/Rejected", rejectedCount);
   }
 
   public boolean hasTarget() {

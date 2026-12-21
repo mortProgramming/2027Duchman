@@ -14,9 +14,9 @@ import java.util.function.DoubleSupplier;
 import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.Command;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.telemetry.Telemetry;
+import org.wpilib.command2.Command;
 
 import frc.robot.subsystems.CommandSwerveDrivetrain;
 
@@ -97,8 +97,8 @@ public class TeleopSwerve extends Command {
   }
 
   private void publishSpeedLevel() {
-    SmartDashboard.putString("Drive/SpeedLevel", speedLevel.name());
-    SmartDashboard.putNumber("Drive/SpeedPercent", speedLevel.scale * 100);
+    Telemetry.log("Drive/SpeedLevel", speedLevel.name());
+    Telemetry.log("Drive/SpeedPercent", speedLevel.scale * 100);
   }
 
   @Override
@@ -110,7 +110,7 @@ public class TeleopSwerve extends Command {
     if (capped) {
       scale = RAISED_ELEVATOR_SPEED_SCALE;
     }
-    SmartDashboard.putBoolean("Drive/ElevatorSpeedCap", capped);
+    Telemetry.log("Drive/ElevatorSpeedCap", capped);
     // WPILib convention: X is forward, Y is to the left.
     double vx =
         MathUtil.applyDeadband(translationX.getAsDouble(), DRIVE_DEADBAND) * MAX_SPEED_MPS * scale;

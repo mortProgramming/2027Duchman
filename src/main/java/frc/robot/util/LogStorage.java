@@ -6,11 +6,15 @@ import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.StatusCode;
 import com.revrobotics.util.StatusLogger;
 
-import edu.wpi.first.wpilibj.RobotBase;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import org.wpilib.framework.RobotBase;
+import org.wpilib.telemetry.Telemetry;
 
 /**
- * Keeps vendor logs off the roboRIO's internal flash.
+ * Keeps vendor logs off the robot controller's internal storage.
+ *
+ * <p>Written for the roboRIO, whose 386 MB flash filled up. SystemCore has far more room, but nothing
+ * here deletes old logs either, so the same rule is kept: USB stick or nothing. WPILib 2027's own
+ * DataLogManager also uses /u for a USB stick on SystemCore. Not yet tried on real hardware.
  *
  * <p>Both vendor libraries log every session to /home/lvuser/logs on the rio's 386 MB internal
  * flash by default, and neither deletes old logs:
@@ -31,16 +35,15 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
  * not pick up. Now /u/logs is created and handed to {@code SignalLogger.setPath} (whose folder must
  * already exist), and logging is only allowed if that call succeeds.
  *
- * <p><b>REV logs are always off on the robot.</b> REVLib 2026's StatusLogger has no way to choose
- * a folder, and where it writes with a stick present was never confirmed, so it gets the same
- * treatment the Nov 21 incident earned CTRE. Nobody on the team uses .revlog files.
+ * <p><b>REV logs are always off on the robot.</b> REVLib 2027 added {@code StatusLogger.setLogDirectory},
+ * so they could go to the stick later if anyone wants them. Nobody on the team uses .revlog files.
  *
  * <p>Simulation is unaffected: logs land in the project folder on the laptop, which is fine.
  */
 public final class LogStorage {
   private LogStorage() {}
 
-  /** On this rio, /u only exists while a USB stick is plugged in. */
+  /** /u only exists while a USB stick is plugged in. */
   private static final File USB_ROOT = new File("/u");
 
   private static final File USB_LOG_FOLDER = new File("/u/logs");
@@ -81,6 +84,6 @@ public final class LogStorage {
       System.out.println("LogStorage: no usable USB stick, CTRE .hoot logging off");
     }
 
-    SmartDashboard.putBoolean("Logs/HootToUSB", usbLogging);
+    Telemetry.log("Logs/HootToUSB", usbLogging);
   }
 }

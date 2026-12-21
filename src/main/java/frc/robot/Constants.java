@@ -1,16 +1,20 @@
 package frc.robot;
 
-import static edu.wpi.first.units.Units.MetersPerSecond;
-import static edu.wpi.first.units.Units.RadiansPerSecond;
-import static edu.wpi.first.units.Units.RotationsPerSecond;
+import static org.wpilib.units.Units.MetersPerSecond;
+import static org.wpilib.units.Units.RadiansPerSecond;
+import static org.wpilib.units.Units.RotationsPerSecond;
 
-import edu.wpi.first.math.trajectory.TrapezoidProfile.Constraints;
+import com.ctre.phoenix6.CANBus;
+
+import org.wpilib.hardware.bus.CANPort;
+import org.wpilib.math.trajectory.TrapezoidProfile.Constraints;
 
 import frc.robot.generated.TunerConstants;
 
 /**
  * FIRST Team 11 M.O.R.T. — Dutchman, kept running as the 2027 test and driver-tryout robot.
- * Platform: roboRIO on WPILib 2026 (NOT SystemCore — this chassis predates it).
+ * Platform: SystemCore on WPILib 2027 alpha-7. This is the port of the roboRIO code in 2027Duchman;
+ * deploy that one while the robot still has its roboRIO.
  * Drivetrain: 4x SDS MK4i, Kraken X60 drive + steer, CANcoder azimuth, Pigeon 2, all on the
  * CANivore named "drivetrain".
  *
@@ -23,6 +27,24 @@ import frc.robot.generated.TunerConstants;
  */
 public final class Constants {
   private Constants() {}
+
+  /**
+   * Which CAN bus everything is on. SystemCore has five (CAN_S0 to CAN_S4) and every device must name
+   * its bus. PLAN, not checked on hardware (Dec 2026, SystemCore not installed yet): the swerve stays
+   * on the CANivore, and what was on the roboRIO's CAN bus (REV motors, PCM) moves to CAN_S0.
+   */
+  public static final class CanConstants {
+    private CanConstants() {}
+
+    /**
+     * CANivore named "drivetrain": 8 TalonFX, 4 CANcoders, Pigeon 2. The CANivore is only legal for
+     * 2027; to drop it, plug the swerve into a free port and use e.g. new CANBus(CANPort.CAN_S1).
+     */
+    public static final CANBus DRIVETRAIN_CAN_BUS = new CANBus("drivetrain");
+
+    /** SPARKs 11-15 and the PCM (32). */
+    public static final CANPort MECHANISM_CAN_BUS = CANPort.CAN_S0;
+  }
 
   public static final class OperatorConstants {
     private OperatorConstants() {}
@@ -88,7 +110,8 @@ public final class Constants {
   public static final double ROBOT_VOLTAGE = 12.0;
 
   /**
-   * Elevator: Vortex on CAN 11, REV through-bore absolute encoder on DIO 0, two limit switches.
+   * Elevator: Vortex on CAN 11, REV through-bore absolute encoder on SmartIO 0, two limit
+   * switches on 2 and 3. Same numbers as the roboRIO's DIO ports.
    *
    * <p>Ported verbatim from the Worlds code. Two things here look wrong and are deliberately NOT
    * corrected, because the mechanism was tuned around them and the robot is mechanically unchanged:
@@ -318,11 +341,15 @@ public final class Constants {
     public static final int SOLENOID_DOWN = 7;
   }
 
-  /** Lights: REV Blinkin on PWM 0. Values are Blinkin pattern codes, not brightness. */
+  /** Lights: REV Blinkin. Values are Blinkin pattern codes, not brightness. */
   public static final class LightsConstants {
     private LightsConstants() {}
 
-    public static final int PWM_PORT = 0;
+    /**
+     * MOVED: PWM 0 on the roboRIO. SystemCore has six SmartIO ports (0-5) shared by DIO, PWM and
+     * analog, and port 0 is the elevator encoder, so the lights need their own. 1 is free.
+     */
+    public static final int SMART_IO_PORT = 1;
 
     public static final double PINK = 0.57;
     public static final double RED = 0.61;
@@ -365,21 +392,24 @@ public final class Constants {
     /**
      * The Limelight's MJPEG video stream. The Limelight publishes its own Elastic camera entry
      * with only this address, which works only when the laptop is on the radio; {@code Vision}
-     * also publishes it as camera "11", and the rio relay as camera "12" (see
+     * also publishes it as camera "11", and the SystemCore relay as camera "12" (see
      * {@link #CAMERA_DIRECT_ELASTIC_NAME}).
      *
      * <p>Static IP rather than {@code limelight-front.local}: mDNS is unreliable on Windows driver
-     * station laptops. A laptop on the radio opens this URL directly; a laptop on the rio's USB
-     * cable cannot reach it and uses the rio relay ({@link #CAMERA_RELAY_PORT}) instead.
+     * station laptops. A laptop on the radio opens this URL directly; a laptop on the robot's
+     * USB cable cannot reach it and uses the relay ({@link #CAMERA_RELAY_PORT}) instead.
      */
     public static final String CAMERA_STREAM_URL = "http://10.0.11.11:5800";
 
     /**
-     * Port the rio relays the Limelight stream on, so Elastic can show it over the rio's USB cable
-     * (http://172.22.11.2:1181/?action=stream). 1181 is the first port WPILib's own camera
+     * Port SystemCore relays the Limelight stream on, so Elastic can show it over the USB cable
+     * (http://172.26.0.1:1181/?action=stream). 1181 is the first port WPILib's own camera
      * servers use, and the range the FRC field network allows for camera streams.
      */
     public static final int CAMERA_RELAY_PORT = 1181;
+
+    /** SystemCore's address over USB from a Windows laptop, per GradleRIO 2027 (Mac/Linux: 172.27.0.1). */
+    public static final String ROBOT_USB_ADDRESS = "172.26.0.1";
 
     /**
      * Elastic camera entries the robot publishes (under /CameraPublisher), one per route:
@@ -387,8 +417,8 @@ public final class Constants {
      * <ul>
      *   <li><b>11</b> = normal: straight from the Limelight at 10.0.11.11:5800. Works when the
      *       laptop is on the robot network (radio Wi-Fi, or Ethernet to the radio).
-     *   <li><b>12</b> = rio: relayed through the rio at 172.22.11.2:1181. Works when the laptop is
-     *       only on the rio's USB cable.
+     *   <li><b>12</b> = relayed through SystemCore at ROBOT_USB_ADDRESS:1181. Works when the laptop
+     *       is only on the USB cable.
      * </ul>
      *
      * Neither may be {@link #CAMERA_NAME}: the Limelight publishes its own entry under that name
@@ -396,7 +426,7 @@ public final class Constants {
      */
     public static final String CAMERA_DIRECT_ELASTIC_NAME = "11";
 
-    public static final String CAMERA_RIO_ELASTIC_NAME = "12";
+    public static final String CAMERA_RELAY_ELASTIC_NAME = "12";
 
     /**
      * Whether vision corrections are fed into the drivetrain pose estimator.

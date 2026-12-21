@@ -1,5 +1,6 @@
 package frc.robot.subsystems;
 
+import static frc.robot.Constants.CanConstants.MECHANISM_CAN_BUS;
 import static frc.robot.Constants.AlgaeArmConstants.ARM_ROT_CONSTRAINTS;
 import static frc.robot.Constants.AlgaeArmConstants.CURRENT_LIMIT_AMPS;
 import static frc.robot.Constants.AlgaeArmConstants.MAX_DEGREES;
@@ -23,16 +24,16 @@ import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkMaxConfig;
 
-import edu.wpi.first.math.controller.ArmFeedforward;
-import edu.wpi.first.math.controller.ProfiledPIDController;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import org.wpilib.math.controller.ArmFeedforward;
+import org.wpilib.math.controller.ProfiledPIDController;
+import org.wpilib.telemetry.Telemetry;
+import org.wpilib.command2.SubsystemBase;
 
 /**
  * Algae arm: one NEO 550 with a duty-cycle absolute encoder plugged into the SparkMax data port.
  *
  * <p>The encoder is mounted 1:1 on the pivot, so rotations map straight to degrees with no gear
- * ratio. The closed loop runs on the RIO, not the SparkMax: a command calls
+ * ratio. The closed loop runs on the robot controller, not the SparkMax: a command calls
  * {@link #getController()}, computes against {@link #getDegrees()}, and feeds the result into
  * {@link #setArmPercent}. The PID output is in "percent per degree of error", which is why KP is
  * so small.
@@ -43,7 +44,7 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
  * no travel protection in software. It did not at Worlds either.
  */
 public class AlgaeArm extends SubsystemBase {
-  private final SparkMax motor = new SparkMax(MOTOR_ID, MotorType.kBrushless);
+  private final SparkMax motor = new SparkMax(MECHANISM_CAN_BUS, MOTOR_ID, MotorType.kBrushless);
 
   private final ProfiledPIDController controller =
       new ProfiledPIDController(ROT_KP, ROT_KI, ROT_KD, ARM_ROT_CONSTRAINTS);
@@ -78,8 +79,8 @@ public class AlgaeArm extends SubsystemBase {
     }
     motor.setVoltage(output * ROBOT_VOLTAGE);
 
-    SmartDashboard.putNumber("AlgaeArm/Degrees", getDegrees());
-    SmartDashboard.putNumber("AlgaeArm/VelocityDegPerSec", getVelocityDegrees());
+    Telemetry.log("AlgaeArm/Degrees", getDegrees());
+    Telemetry.log("AlgaeArm/VelocityDegPerSec", getVelocityDegrees());
   }
 
   /**
@@ -109,11 +110,11 @@ public class AlgaeArm extends SubsystemBase {
   }
 
   public double getEncoderRotations() {
-    return 1 - motor.getAbsoluteEncoder().getPosition();
+    return 1 - motor.getAbsoluteEncoder().getPosition().get();
   }
 
   public double getVelocityDegrees() {
-    return motor.getAbsoluteEncoder().getVelocity() * 360;
+    return motor.getAbsoluteEncoder().getVelocity().get() * 360;
   }
 
   public ProfiledPIDController getController() {

@@ -18,10 +18,10 @@ import static frc.robot.Constants.ElevatorConstants.REST_HEIGHT;
 
 import java.util.Set;
 
-import edu.wpi.first.math.trajectory.TrapezoidProfile;
-import edu.wpi.first.math.trajectory.TrapezoidProfile.Constraints;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Commands;
+import org.wpilib.math.trajectory.TrapezoidProfile;
+import org.wpilib.math.trajectory.TrapezoidProfile.Constraints;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.Commands;
 
 import frc.robot.subsystems.Elevator;
 

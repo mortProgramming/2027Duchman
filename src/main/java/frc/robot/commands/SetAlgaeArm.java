@@ -10,9 +10,8 @@ import static frc.robot.Constants.AlgaeArmConstants.REST;
 
 import java.util.Set;
 
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Commands;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.Commands;
 
 import frc.robot.subsystems.AlgaeArm;
 
@@ -36,7 +35,7 @@ public class SetAlgaeArm extends Command {
     // Clamping the TARGET rather than the motor output is deliberate: it can never trap the arm,
     // whereas an output limit with the sign guessed wrong could.
     this.setpoint =
-        clampToTravel ? MathUtil.clamp(setpoint, MIN_DEGREES, MAX_DEGREES) : setpoint;
+        clampToTravel ? Math.clamp(setpoint, MIN_DEGREES, MAX_DEGREES) : setpoint;
     addRequirements(algaeArm);
   }
 

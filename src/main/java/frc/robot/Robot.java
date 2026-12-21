@@ -6,9 +6,9 @@ package frc.robot;
 
 import com.ctre.phoenix6.HootAutoReplay;
 
-import edu.wpi.first.wpilibj.TimedRobot;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.CommandScheduler;
+import org.wpilib.framework.TimedRobot;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.CommandScheduler;
 
 import frc.robot.util.LogStorage;
 
@@ -24,7 +24,7 @@ public class Robot extends TimedRobot {
 
     public Robot() {
         // Vendor logs (CTRE .hoot, REV .revlog) only go to a USB stick; without one they fill the
-        // rio and break deploys. Must stay first: REVLib ignores this after any other REV call.
+        // robot's storage (on the roboRIO that broke deploys). Must stay first: REVLib ignores this after any other REV call.
         LogStorage.configure();
 
         m_robotContainer = new RobotContainer();
@@ -76,16 +76,17 @@ public class Robot extends TimedRobot {
     @Override
     public void teleopExit() {}
 
+    // "Utility" is the 2027 name for the Driver Station's Test mode.
     @Override
-    public void testInit() {
+    public void utilityInit() {
         CommandScheduler.getInstance().cancelAll();
     }
 
     @Override
-    public void testPeriodic() {}
+    public void utilityPeriodic() {}
 
     @Override
-    public void testExit() {}
+    public void utilityExit() {}
 
     @Override
     public void simulationPeriodic() {}

@@ -1,5 +1,6 @@
 package frc.robot.subsystems;
 
+import static frc.robot.Constants.CanConstants.MECHANISM_CAN_BUS;
 import static frc.robot.Constants.ElevatorConstants.ELEVATOR_OFFSET;
 import static frc.robot.Constants.ElevatorConstants.ENCODER_DIO;
 import static frc.robot.Constants.ElevatorConstants.LOWER_LIMIT_SWITCH_DIO;
@@ -23,14 +24,14 @@ import com.revrobotics.spark.SparkFlex;
 import com.revrobotics.spark.config.SparkFlexConfig;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 
-import edu.wpi.first.math.controller.ProfiledPIDController;
-import edu.wpi.first.wpilibj.DigitalInput;
-import edu.wpi.first.wpilibj.DutyCycleEncoder;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import org.wpilib.math.controller.ProfiledPIDController;
+import org.wpilib.hardware.discrete.DigitalInput;
+import org.wpilib.hardware.rotation.DutyCycleEncoder;
+import org.wpilib.telemetry.Telemetry;
+import org.wpilib.command2.SubsystemBase;
 
 /**
- * Three-stage elevator: a Vortex on CAN 11, a REV through-bore absolute encoder on DIO 0, and
+ * Three-stage elevator: a Vortex on CAN 11, a REV through-bore absolute encoder on SmartIO 0, and
  * limit switches at both ends.
  *
  * <p>The through-bore is absolute over one turn but the elevator travels several turns, so height
@@ -53,7 +54,7 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
  * </ul>
  */
 public class Elevator extends SubsystemBase {
-  private final SparkFlex motor = new SparkFlex(MOTOR_ID, MotorType.kBrushless);
+  private final SparkFlex motor = new SparkFlex(MECHANISM_CAN_BUS, MOTOR_ID, MotorType.kBrushless);
   private final DutyCycleEncoder encoder = new DutyCycleEncoder(ENCODER_DIO);
   private final DigitalInput lowerLimitSwitch = new DigitalInput(LOWER_LIMIT_SWITCH_DIO);
   private final DigitalInput upperLimitSwitch = new DigitalInput(UPPER_LIMIT_SWITCH_DIO);
@@ -98,20 +99,20 @@ public class Elevator extends SubsystemBase {
 
     // Motor rotations per inch of carriage travel, measured from the last time the lower switch
     // was pressed. Read it near the top after a slow jog up from the bottom.
-    double motorRotations = motorEncoder.getPosition();
+    double motorRotations = motorEncoder.getPosition().get();
     if (getAtLowerLimitSwitch()) {
       motorRotationsAtBottom = motorRotations;
     }
-    SmartDashboard.putNumber("Elevator/MotorRotations", motorRotations);
+    Telemetry.log("Elevator/MotorRotations", motorRotations);
     if (!Double.isNaN(motorRotationsAtBottom) && getElevatorPositionInches() > 10) {
-      SmartDashboard.putNumber(
+      Telemetry.log(
           "Elevator/MotorRotPerInch",
           (motorRotations - motorRotationsAtBottom) / getElevatorPositionInches());
     }
 
-    SmartDashboard.putNumber("Elevator/Height", getElevatorPositionInches());
-    SmartDashboard.putBoolean("Elevator/LowerLimit", getAtLowerLimitSwitch());
-    SmartDashboard.putBoolean("Elevator/UpperLimit", getAtUpperLimitSwitch());
+    Telemetry.log("Elevator/Height", getElevatorPositionInches());
+    Telemetry.log("Elevator/LowerLimit", getAtLowerLimitSwitch());
+    Telemetry.log("Elevator/UpperLimit", getAtUpperLimitSwitch());
   }
 
   /** Applies a percent output plus the standing POS_KG bias. See the class note on units. */

@@ -3,6 +3,7 @@ package frc.robot.sim;
 import java.nio.file.Path;
 
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.networktables.NetworkTableInstance;
 import edu.wpi.first.networktables.StructPublisher;
@@ -31,6 +32,11 @@ import frc.robot.subsystems.TikiTorchRoller;
  */
 public class VirtualRobot {
   private static final String AUTO_START_KEY = "VirtualRobot/Autos begin on the start spot";
+  /**
+   * How far off the start spot autos really begin: inches along +X, inches along +Y, degrees. The
+   * robot code isn't told, like a robot that was set down slightly wrong. The auto tester sets it.
+   */
+  static final String START_ERROR_KEY = "VirtualRobot/Start error (in, in, deg)";
   /** Long enough for the gyro to report the new heading before the auto reads it. */
   private static final double SETTLE_SECONDS = 0.2;
 
@@ -74,6 +80,7 @@ public class VirtualRobot {
     drivetrain.resetPose(field.start);
 
     SmartDashboard.putBoolean(AUTO_START_KEY, true);
+    SmartDashboard.putNumberArray(START_ERROR_KEY, new double[3]);
     SmartDashboard.putData(
         "VirtualRobot/Put robot on start spot",
         Commands.runOnce(this::putOnStartSpot).ignoringDisable(true).withName("Put on start spot"));
@@ -97,9 +104,22 @@ public class VirtualRobot {
     }
     // asProxy: the same auto command has to be reusable for the next run.
     return Commands.sequence(
-        Commands.runOnce(this::putOnStartSpot),
+        Commands.runOnce(() -> driving.place(startWithError())),
+        // The gyro has to report the new heading before the odometry is told where it is.
         Commands.waitSeconds(SETTLE_SECONDS),
+        Commands.runOnce(() -> drivetrain.resetPose(field.start)),
         auto.asProxy());
+  }
+
+  private Pose2d startWithError() {
+    double[] error = SmartDashboard.getNumberArray(START_ERROR_KEY, new double[3]);
+    if (error.length != 3) {
+      return field.start;
+    }
+    return new Pose2d(
+        field.start.getX() + Units.inchesToMeters(error[0]),
+        field.start.getY() + Units.inchesToMeters(error[1]),
+        field.start.getRotation().plus(Rotation2d.fromDegrees(error[2])));
   }
 
   /** Call from simulationPeriodic. */

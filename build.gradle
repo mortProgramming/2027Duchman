@@ -105,3 +105,16 @@ wpi.java.configureTestTasks(test)
 tasks.withType(JavaCompile) {
     options.compilerArgs.add '-XDstringConcat=inline'
 }
+
+// Runs every auto many times in simulation: virtual-robot/Test Autos.bat, or
+// gradlew testAutos --args="--runs 20". Never part of a normal build or a deploy.
+tasks.register('testAutos', JavaExec) {
+    group = 'verification'
+    description = 'Runs every auto many times on the virtual robot and reports where each one ends.'
+    dependsOn 'testClasses', 'extractReleaseNative'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'frc.robot.sim.AutoTester'
+    def libs = layout.buildDirectory.dir('jni/release').get().asFile
+    systemProperty 'java.library.path', libs.path
+    environment 'PATH', libs.path + File.pathSeparator + System.getenv('PATH')
+}

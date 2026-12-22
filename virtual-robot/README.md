@@ -64,6 +64,29 @@ Restart the simulation and AdvantageScope.
 The team colors are at the top of `make_assets.py`. The simulator window only has WPILib's built-in
 themes (View > Style); it uses Deep Dark, and its blue-grey background can't be changed.
 
+## Auto tester
+
+Double-click `Test Autos.bat`. It runs every auto in the Auto Chooser 10 times on the virtual robot,
+each time set down up to 2 in and 2 degrees wrong, and opens a report. About 2 minutes. You can leave
+the simulator open, but don't run anything heavy: it needs real time.
+
+- **Right place:** how often it ended within 3 in and 5 degrees of its target.
+- **Auto's own miss:** the part that isn't from the wrong start. If this is big, fix the auto. If it's
+  small but the auto still misses, it needs a better start or vision, because path autos assume they
+  begin exactly on their start point.
+
+Run 0 always starts perfectly; the random starts are the same every time, so you can compare before and
+after a change. Results still move by about an inch between runs. If the laptop stalls mid-run, that run
+is repeated by itself.
+
+Options go after the file name, in a terminal: `--runs 20`, `--only "mill"`, `--start-in 1`,
+`--start-deg 1`, `--pass-in 3`, `--pass-deg 5`, `--at-once 4`.
+
+A new path auto is picked up by itself if its name in the chooser matches its path file. Any other auto
+needs its end position added to `target` in `AutoTester.java`; until then the report says NOT TESTED.
+
+It checks driving only. It can't tell whether a game piece scores.
+
 ## Self-test
 
 `VIRTUAL_ROBOT_TEST=1` then `gradlew test` drives Mill: Loop, hits a wall and works the arms, in

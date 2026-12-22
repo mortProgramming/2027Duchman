@@ -256,8 +256,10 @@ public class RobotContainer {
     // These are what gets a mispositioned mechanism back without a redeploy, so they stay bound in
     // competition. They sit on controls the Worlds layout never used, so nothing is displaced.
     // All three interrupt whatever pose is holding, which is the point.
+    // Algae stick is NOT negated: negative output raises this arm, and stick up reads negative, so
+    // up = up. The coral arm is the other way round. Found on the robot 2026-12-22.
     new Trigger(() -> Math.abs(operatorController.getLeftY()) > DRIVE_DEADBAND)
-        .whileTrue(new MoveAlgaeArm(algaeArm, () -> -operatorController.getLeftY()));
+        .whileTrue(new MoveAlgaeArm(algaeArm, () -> operatorController.getLeftY()));
     new Trigger(() -> Math.abs(operatorController.getRightY()) > DRIVE_DEADBAND)
         .whileTrue(new MoveTikiTorchArm(tikiTorchArm, () -> -operatorController.getRightY()));
 

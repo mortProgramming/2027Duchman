@@ -5,7 +5,7 @@ from the working copy of `2027Duchman`, including its uncommitted changes (Mill 
 Pigeon mount config).
 
 **Dutchman still has a roboRIO. Until a SystemCore is on it, deploy `2027Duchman`, not this.** This
-code builds and passes a simulation boot test. It has never run on hardware.
+code builds and passes a simulation boot test. First driven on the robot 2026-12-22. Elevator limit switches are not trusted yet: one read pressed all the time.
 
 ## Versions (they must match each other)
 
@@ -31,7 +31,7 @@ $env:JAVA_HOME = "$HOME\.jdks\jdk-25.0.5.1+2"; .\gradlew.bat build
 
 | Device | roboRIO | SystemCore |
 |---|---|---|
-| Swerve (8 TalonFX, 4 CANcoder, Pigeon 2) | CANivore `drivetrain` | CANivore `drivetrain`, on a USB port |
+| Swerve (8 TalonFX, 4 CANcoder, Pigeon 2) | CANivore `drivetrain` | `CAN_S1` (CANivore removed 2026-12-22) |
 | SPARKs 11-15, PCM 32 | rio CAN | `CAN_S0` |
 | Elevator encoder | DIO 0 | SmartIO 0 |
 | Elevator upper / lower switch | DIO 2 / 3 | SmartIO 2 / 3 |
@@ -55,7 +55,7 @@ Bus names are in `Constants.CanConstants`.
 
 1. SystemCore image for alpha-7 (the beta image is not compatible), radio in SystemCore Mode, Phoenix and
    REV firmware updated to match these libraries.
-2. Disabled: all 13 CTRE devices on the CANivore, SPARKs 11-15 and PCM 32 on `CAN_S0`.
+2. Disabled: all 13 CTRE devices on `CAN_S1`, SPARKs 11-15 and PCM 32 on `CAN_S0`.
 3. Disabled: move the elevator and arms by hand. Height, both limit switches and both arm angles must
    read as they do on the roboRIO. Do not enable until they do.
 4. Check the sensors and lights are happy with SmartIO voltage before plugging them in.

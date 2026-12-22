@@ -15,8 +15,8 @@ import frc.robot.generated.TunerConstants;
  * FIRST Team 11 M.O.R.T. — Dutchman, kept running as the 2027 test and driver-tryout robot.
  * Platform: SystemCore on WPILib 2027 alpha-7. This is the port of the roboRIO code in 2027Duchman;
  * deploy that one while the robot still has its roboRIO.
- * Drivetrain: 4x SDS MK4i, Kraken X60 drive + steer, CANcoder azimuth, Pigeon 2, all on the
- * CANivore named "drivetrain".
+ * Drivetrain: 4x SDS MK4i, Kraken X60 drive + steer, CANcoder azimuth, Pigeon 2, all on
+ * their own SystemCore CAN port (see CanConstants).
  *
  * <p>Layout follows EVE (the 2027 skeleton): constants live here in nested {@code *Constants}
  * classes and are pulled in at the use site with static imports. The one deliberate difference is
@@ -30,17 +30,14 @@ public final class Constants {
 
   /**
    * Which CAN bus everything is on. SystemCore has five (CAN_S0 to CAN_S4) and every device must name
-   * its bus. PLAN, not checked on hardware (Dec 2026, SystemCore not installed yet): the swerve stays
-   * on the CANivore, and what was on the roboRIO's CAN bus (REV motors, PCM) moves to CAN_S0.
+   * its bus. The CANivore was taken out on 2026-12-22. Confirmed on the robot that day:
+   * swerve on S1, end effector on S0. The CAN plugs are 2-pin; 3-pin plugs only fit SmartIO.
    */
   public static final class CanConstants {
     private CanConstants() {}
 
-    /**
-     * CANivore named "drivetrain": 8 TalonFX, 4 CANcoders, Pigeon 2. The CANivore is only legal for
-     * 2027; to drop it, plug the swerve into a free port and use e.g. new CANBus(CANPort.CAN_S1).
-     */
-    public static final CANBus DRIVETRAIN_CAN_BUS = new CANBus("drivetrain");
+    /** Swerve: 8 TalonFX, 4 CANcoders, Pigeon 2. */
+    public static final CANBus DRIVETRAIN_CAN_BUS = new CANBus(CANPort.CAN_S1);
 
     /** SPARKs 11-15 and the PCM (32). */
     public static final CANPort MECHANISM_CAN_BUS = CANPort.CAN_S0;

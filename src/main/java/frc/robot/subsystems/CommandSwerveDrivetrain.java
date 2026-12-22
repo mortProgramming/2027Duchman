@@ -3,6 +3,7 @@ package frc.robot.subsystems;
 import static edu.wpi.first.units.Units.*;
 
 import java.util.Optional;
+import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 
 import com.ctre.phoenix6.SignalLogger;
@@ -37,6 +38,8 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     private static final double kSimLoopPeriod = 0.004; // 4 ms
     private Notifier m_simNotifier = null;
     private double m_lastSimTime;
+    /* Replaces CTRE's ideal drivetrain simulation when set. See frc.robot.sim.VirtualRobot. */
+    private volatile BiConsumer<Double, Double> m_simulation = null;
 
     /* Blue alliance sees forward as 0 degrees (toward red alliance wall) */
     private static final Rotation2d kBlueAlliancePerspectiveRotation = Rotation2d.kZero;
@@ -241,6 +244,11 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         }
     }
 
+    /** Simulation only: called every few ms with (seconds since last call, battery voltage). */
+    public void setSimulation(BiConsumer<Double, Double> simulation) {
+        m_simulation = simulation;
+    }
+
     private void startSimThread() {
         m_lastSimTime = Utils.getCurrentTimeSeconds();
 
@@ -251,7 +259,12 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
             m_lastSimTime = currentTime;
 
             /* use the measured time delta, get battery voltage from WPILib */
-            updateSimState(deltaTime, RobotController.getBatteryVoltage());
+            BiConsumer<Double, Double> simulation = m_simulation;
+            if (simulation != null) {
+                simulation.accept(deltaTime, RobotController.getBatteryVoltage());
+            } else {
+                updateSimState(deltaTime, RobotController.getBatteryVoltage());
+            }
         });
         m_simNotifier.startPeriodic(kSimLoopPeriod);
     }

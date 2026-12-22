@@ -1,0 +1,98 @@
+{
+  "name": "Mill",
+  "isFTC": false,
+  "coordinateSystem": "wall-blue",
+  "rotations": [],
+  "position": [
+    0,
+    0,
+    0
+  ],
+  "widthInches": 330.0,
+  "heightInches": 180.0,
+  "driverStations": [],
+  "gamePieces": [
+    {
+      "name": "Coral",
+      "rotations": [],
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "stagedObjects": []
+    },
+    {
+      "name": "Algae",
+      "rotations": [],
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "stagedObjects": []
+    }
+  ],
+  "aprilTags": [
+    {
+      "variant": "36h11-6.5in",
+      "id": 1,
+      "rotations": [
+        {
+          "axis": "z",
+          "degrees": 0
+        }
+      ],
+      "position": [
+        -4.191,
+        0.762,
+        0.4572
+      ]
+    },
+    {
+      "variant": "36h11-6.5in",
+      "id": 2,
+      "rotations": [
+        {
+          "axis": "z",
+          "degrees": 0
+        }
+      ],
+      "position": [
+        -4.191,
+        -0.762,
+        0.4572
+      ]
+    },
+    {
+      "variant": "36h11-6.5in",
+      "id": 3,
+      "rotations": [
+        {
+          "axis": "z",
+          "degrees": 90
+        }
+      ],
+      "position": [
+        1.4477999999999995,
+        -2.286,
+        0.4572
+      ]
+    },
+    {
+      "variant": "36h11-6.5in",
+      "id": 4,
+      "rotations": [
+        {
+          "axis": "z",
+          "degrees": 90
+        }
+      ],
+      "position": [
+        -1.2954000000000008,
+        -2.286,
+        0.4572
+      ]
+    }
+  ]
+}

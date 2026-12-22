@@ -186,3 +186,6 @@ compile_commands.json
 
 # Eclipse generated file for annotation processors
 .factorypath
+
+# The virtual robot's starting window layout is kept on purpose
+!virtual-robot/simulator-window/*.json

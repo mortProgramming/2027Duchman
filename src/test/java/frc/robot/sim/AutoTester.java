@@ -73,7 +73,7 @@ public final class AutoTester {
    */
   private record Result(
       Job job, double missX, double missY, double missDeg, double own, double ownDeg,
-      double seconds, boolean wall, boolean timedOut, int stalls) {
+      double seconds, boolean wall, boolean timedOut, double turned, int stalls) {
     double miss() {
       return Math.hypot(missX, missY);
     }
@@ -280,7 +280,8 @@ public final class AutoTester {
       return new Result(
           job, Double.parseDouble(v[0]), Double.parseDouble(v[1]), Double.parseDouble(v[2]),
           Double.parseDouble(v[3]), Double.parseDouble(v[4]), Double.parseDouble(v[5]),
-          Boolean.parseBoolean(v[6]), Boolean.parseBoolean(v[7]), Integer.parseInt(v[8]));
+          Boolean.parseBoolean(v[6]), Boolean.parseBoolean(v[7]), Double.parseDouble(v[8]),
+          Integer.parseInt(v[9]));
     }
 
     void close() {
@@ -378,9 +379,13 @@ public final class AutoTester {
     Pose2d last = truePose.get();
     double lastMoved = seconds(begin);
     boolean wall = false;
+    double turned = 0; // Adds up, so a full spin counts as 360 and not 0.
+    Rotation2d lastHeading = last.getRotation();
     while (seconds(begin) - lastMoved < STILL_SECONDS && seconds(begin) < GIVE_UP_SECONDS) {
       pause(0.02);
       Pose2d now = truePose.get();
+      turned += now.getRotation().minus(lastHeading).getDegrees();
+      lastHeading = now.getRotation();
       if (now.getTranslation().getDistance(last.getTranslation()) > 0.002
           || Math.abs(now.getRotation().minus(last.getRotation()).getDegrees()) > 0.2) {
         last = now;
@@ -403,7 +408,7 @@ public final class AutoTester {
             start.getRotation().plus(Rotation2d.fromDegrees(deg)));
     Pose2d fair = placed.plus(move);
     return String.format(
-        "%f|%f|%f|%f|%f|%f|%b|%b",
+        "%f|%f|%f|%f|%f|%f|%b|%b|%f",
         (end.getX() - right.getX()) / IN,
         (end.getY() - right.getY()) / IN,
         end.getRotation().minus(right.getRotation()).getDegrees(),
@@ -411,7 +416,8 @@ public final class AutoTester {
         end.getRotation().minus(fair.getRotation()).getDegrees(),
         lastMoved,
         wall,
-        timedOut);
+        timedOut,
+        turned);
   }
 
   private static double seconds(long since) {
@@ -436,12 +442,12 @@ public final class AutoTester {
       byAuto.computeIfAbsent(r.job.auto, k -> new ArrayList<>()).add(r);
     }
     try (PrintWriter csv = new PrintWriter(OUT.resolve("runs.csv").toFile())) {
-      csv.println("auto,run,start_x_in,start_y_in,start_deg,miss_x_in,miss_y_in,miss_deg,own_in,own_deg,seconds,wall,gave_up,stalls");
+      csv.println("auto,run,start_x_in,start_y_in,start_deg,miss_x_in,miss_y_in,miss_deg,own_in,own_deg,seconds,wall,gave_up,turned_deg,stalls");
       results.stream()
           .sorted(Comparator.comparing((Result r) -> r.job.auto).thenComparing(r -> r.job.run))
-          .forEach(r -> csv.printf("%s,%d,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.1f,%b,%b,%d%n",
+          .forEach(r -> csv.printf("%s,%d,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.1f,%b,%b,%.0f,%d%n",
               r.job.auto, r.job.run, r.job.x, r.job.y, r.job.deg, r.missX, r.missY, r.missDeg,
-              r.own, r.ownDeg, r.seconds, r.wall, r.timedOut, r.stalls));
+              r.own, r.ownDeg, r.seconds, r.wall, r.timedOut, r.turned, r.stalls));
     }
 
     String rule = String.format(

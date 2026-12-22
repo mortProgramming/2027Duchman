@@ -158,8 +158,9 @@ public class RobotContainer {
     autoChooser.addOption("BLine test: Forward 2 ft", blineTestAuto("Forward 2 ft"));
     // Forward 7 ft: 2.1336 m at 1.0 m/s (3.3 ft/s), 1.5 m/s^2. Needs about 9 ft clear.
     autoChooser.addOption("BLine test: Forward 7 ft", blineTestAuto("Forward 7 ft"));
-    // Spin 360: one full counter-clockwise turn, 90 deg per quarter, while driving 2 ft forward at
-    // 0.2 m/s (about 3.5 s). BLine spreads the turn over path progress, so the turn has to keep up
+    // Spin 360: one full counter-clockwise turn, 90 deg per quarter, while driving 5 ft forward at
+    // 0.2 m/s (about 14 s in simulation). Needs about 7 ft clear.
+    // BLine spreads the turn over path progress, so the turn has to keep up
     // with the drive: capped at the driver's medium-mode rate (135 deg/s). Don't drive much slower:
     // with drive kS = 0 the wheels never broke free at 0.06 m/s, so neither move started.
     autoChooser.addOption("BLine test: Spin 360", blineTestAuto("Spin 360"));

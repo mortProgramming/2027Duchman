@@ -27,6 +27,7 @@ import com.ctre.phoenix6.swerve.SwerveDrivetrain.SwerveDriveState;
 
 import org.wpilib.vision.camera.HttpCamera;
 import org.wpilib.vision.camera.MjpegServer;
+import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.linalg.Matrix;
 import org.wpilib.math.linalg.VecBuilder;
 import org.wpilib.math.numbers.N1;
@@ -331,8 +332,12 @@ public class Vision extends SubsystemBase {
           new double[] {
             estimate.pose.getX(), estimate.pose.getY(), estimate.pose.getRotation().getDegrees()
           });
+      // The same estimate as a real Pose2d: AdvantageScope 2027 no longer draws number arrays.
+      // An array so it can be emptied, which hides the vision robot when there is no estimate.
+      Telemetry.log("Vision/EstimatedPose", new Pose2d[] {estimate.pose}, Pose2d.struct);
     } else {
       fieldVisionPose.set(new double[0]); // hides the vision robot on the Field widget
+      Telemetry.log("Vision/EstimatedPose", new Pose2d[0], Pose2d.struct);
     }
 
     // WouldAccept/RejectReason work with odometry feeding off, so the guards can be checked first.

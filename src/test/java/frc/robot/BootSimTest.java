@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import bline.path.Path;
 import com.ctre.phoenix6.Utils;
 import frc.robot.util.LimelightHelpers;
+import frc.robot.util.RobotLog;
 import java.io.File;
 import java.util.Arrays;
 import org.junit.jupiter.api.Test;
@@ -35,6 +36,7 @@ class BootSimTest {
     TelemetryRegistry.registerBackend("", new NetworkTablesTelemetryBackend(nt, "/Telemetry"));
     TunableRegistry.registerBackend("", new NetworkTablesTunableBackend(nt, "/Tunables"));
     // Every subsystem is built here; a double-booked SmartIO port or CAN ID throws.
+    RobotLog.start();
     RobotContainer container = new RobotContainer();
     assertNotNull(container.getAutonomousCommand(), "chooser has no default auto");
 
@@ -69,7 +71,9 @@ class BootSimTest {
     double end = Utils.getCurrentTimeSeconds() + 10;
     do {
       DriverStationSim.notifyNewData();
+      double loopStart = RobotLog.loopStart();
       CommandScheduler.getInstance().run();
+      RobotLog.loopEnd(loopStart);
       Thread.sleep(20);
     } while (path.isScheduled() && Utils.getCurrentTimeSeconds() < end);
     var pos = NetworkTableInstance.getDefault().getTable("Pose").getEntry("robotPose")
@@ -81,5 +85,11 @@ class BootSimTest {
     assertEquals(goal.getX(), pos[0], 0.10);
     assertEquals(goal.getY(), pos[1], 0.10);
     assertTrue(nt.getEntry("/Telemetry/Elevator/Height").exists());
+    for (String key : new String[] {
+      "Logs/WpilogOn", "Robot/LoopPeriodMs", "Robot/GcTotalMs", "Elevator/TargetHeight",
+      "AlgaeArm/CurrentAmps", "TikiTorchArm/Command", "AlgaeRoller/Speed", "Vision/EstimatedPose"
+    }) {
+      assertTrue(nt.getEntry("/Telemetry/" + key).exists(), key + " not published");
+    }
   }
 }

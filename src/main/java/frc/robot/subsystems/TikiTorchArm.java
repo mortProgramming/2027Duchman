@@ -30,6 +30,8 @@ import org.wpilib.math.controller.ProfiledPIDController;
 import org.wpilib.telemetry.Telemetry;
 import org.wpilib.command2.SubsystemBase;
 
+import frc.robot.util.RobotLog;
+
 /**
  * Tiki torch arm, the coral end effector: one NEO 550 with an absolute encoder on the data port.
  *
@@ -83,6 +85,12 @@ public class TikiTorchArm extends SubsystemBase {
 
     Telemetry.log("TikiTorchArm/Degrees", getDegrees());
     Telemetry.log("TikiTorchArm/VelocityDegPerSec", getVelocityDegrees());
+    // Target is the last one a pose or hold asked for; it is stale while a jog runs (see Command).
+    Telemetry.log("TikiTorchArm/TargetDegrees", controller.getGoal().position);
+    Telemetry.log("TikiTorchArm/SetpointDegrees", controller.getSetpoint().position);
+    Telemetry.log("TikiTorchArm/CurrentAmps", motor.getOutputCurrent().get());
+    Telemetry.log("TikiTorchArm/AppliedOutput", motor.getAppliedOutput().get());
+    Telemetry.log("TikiTorchArm/Command", RobotLog.commandName(this));
   }
   public void setArmSpeed(double speed) {
     this.armSpeed = speed;

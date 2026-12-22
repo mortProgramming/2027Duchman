@@ -30,6 +30,8 @@ import org.wpilib.hardware.rotation.DutyCycleEncoder;
 import org.wpilib.telemetry.Telemetry;
 import org.wpilib.command2.SubsystemBase;
 
+import frc.robot.util.RobotLog;
+
 /**
  * Three-stage elevator: a Vortex on CAN 11, a REV through-bore absolute encoder on SmartIO 0, and
  * limit switches at both ends.
@@ -113,6 +115,12 @@ public class Elevator extends SubsystemBase {
     Telemetry.log("Elevator/Height", getElevatorPositionInches());
     Telemetry.log("Elevator/LowerLimit", getAtLowerLimitSwitch());
     Telemetry.log("Elevator/UpperLimit", getAtUpperLimitSwitch());
+    // Target is the last one a pose or hold asked for; it is stale while a jog runs (see Command).
+    Telemetry.log("Elevator/TargetHeight", controller.getGoal().position);
+    Telemetry.log("Elevator/SetpointHeight", controller.getSetpoint().position);
+    Telemetry.log("Elevator/CurrentAmps", motor.getOutputCurrent().get());
+    Telemetry.log("Elevator/AppliedOutput", motor.getAppliedOutput().get());
+    Telemetry.log("Elevator/Command", RobotLog.commandName(this));
   }
 
   /** Applies a percent output plus the standing POS_KG bias. See the class note on units. */

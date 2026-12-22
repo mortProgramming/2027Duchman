@@ -13,8 +13,8 @@ import frc.robot.generated.TunerConstants;
 
 /**
  * FIRST Team 11 M.O.R.T. — Dutchman, kept running as the 2027 test and driver-tryout robot.
- * Platform: SystemCore on WPILib 2027 alpha-7. This is the port of the roboRIO code in 2027Duchman;
- * deploy that one while the robot still has its roboRIO.
+ * Platform: SystemCore on WPILib 2027 alpha-7. This is the code to deploy: SystemCore
+ * replaced the roboRIO for good on 2026-12-22. The old roboRIO code is in 2027Duchman.
  * Drivetrain: 4x SDS MK4i, Kraken X60 drive + steer, CANcoder azimuth, Pigeon 2, all on
  * their own SystemCore CAN port (see CanConstants).
  *

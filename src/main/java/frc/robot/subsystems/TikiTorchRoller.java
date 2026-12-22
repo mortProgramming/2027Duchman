@@ -11,6 +11,7 @@ import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkMaxConfig;
 
+import org.wpilib.telemetry.Telemetry;
 import org.wpilib.command2.SubsystemBase;
 
 /**
@@ -37,6 +38,9 @@ public class TikiTorchRoller extends SubsystemBase {
   @Override
   public void periodic() {
     motor.setVoltage(rollerSpeed * ROBOT_VOLTAGE);
+
+    Telemetry.log("TikiTorchRoller/Speed", rollerSpeed);
+    Telemetry.log("TikiTorchRoller/CurrentAmps", motor.getOutputCurrent().get());
   }
 
   public void setRollerSpeed(double rollerSpeed) {

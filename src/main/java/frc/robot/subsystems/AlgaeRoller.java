@@ -11,6 +11,7 @@ import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkMaxConfig;
 
+import org.wpilib.telemetry.Telemetry;
 import org.wpilib.command2.SubsystemBase;
 
 /**
@@ -38,6 +39,9 @@ public class AlgaeRoller extends SubsystemBase {
   @Override
   public void periodic() {
     motor.setVoltage(rollerSpeed * ROBOT_VOLTAGE);
+
+    Telemetry.log("AlgaeRoller/Speed", rollerSpeed);
+    Telemetry.log("AlgaeRoller/CurrentAmps", motor.getOutputCurrent().get());
   }
 
   public void setRollerSpeed(double rollerSpeed) {

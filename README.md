@@ -4,8 +4,10 @@ Dutchman's robot code ported to **SystemCore** (WPILib 2027.0.0-alpha-7, Java 25
 from the working copy of `2027Duchman`, including its uncommitted changes (Mill loop, Spin 360,
 Pigeon mount config).
 
-**Dutchman still has a roboRIO. Until a SystemCore is on it, deploy `2027Duchman`, not this.** This
-code builds and passes a simulation boot test. First driven on the robot 2026-12-22. Elevator limit switches are not trusted yet: one read pressed all the time.
+**This is the code to deploy to Dutchman.** SystemCore replaced the roboRIO for good on 2026-12-22, and
+the robot drove on this code that day. `2027Duchman` is the old roboRIO code; the virtual robot and auto
+tester still live there. The elevator limit switches are not trusted yet: one read pressed all the time,
+so keep the elevator disabled until that is fixed.
 
 ## Versions (they must match each other)
 
@@ -48,6 +50,8 @@ Bus names are in `Constants.CanConstants`.
 - Driver pad is read as a PS5 (DualSense) pad, operator as Xbox. Same buttons as before (Back = View,
   Start = Menu). A diagonal D-pad press now counts as both directions; on the rio it counted as neither.
 - NetworkTables time is in nanoseconds now. `LimelightHelpers` has a marked Team 11 edit for this.
+- Logging: with a USB stick in at boot, every dashboard value is saved to a `.wpilog` file in `/u/logs`
+  for AdvantageScope. Loop time and Java memory cleanup are under `/Telemetry/Robot/...`.
 - "Test" mode is called "Utility".
 - USB address is 172.26.0.1 (was 172.22.11.2).
 

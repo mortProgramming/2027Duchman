@@ -29,6 +29,8 @@ import org.wpilib.math.controller.ProfiledPIDController;
 import org.wpilib.telemetry.Telemetry;
 import org.wpilib.command2.SubsystemBase;
 
+import frc.robot.util.RobotLog;
+
 /**
  * Algae arm: one NEO 550 with a duty-cycle absolute encoder plugged into the SparkMax data port.
  *
@@ -81,6 +83,12 @@ public class AlgaeArm extends SubsystemBase {
 
     Telemetry.log("AlgaeArm/Degrees", getDegrees());
     Telemetry.log("AlgaeArm/VelocityDegPerSec", getVelocityDegrees());
+    // Target is the last one a pose or hold asked for; it is stale while a jog runs (see Command).
+    Telemetry.log("AlgaeArm/TargetDegrees", controller.getGoal().position);
+    Telemetry.log("AlgaeArm/SetpointDegrees", controller.getSetpoint().position);
+    Telemetry.log("AlgaeArm/CurrentAmps", motor.getOutputCurrent().get());
+    Telemetry.log("AlgaeArm/AppliedOutput", motor.getAppliedOutput().get());
+    Telemetry.log("AlgaeArm/Command", RobotLog.commandName(this));
   }
 
   /**

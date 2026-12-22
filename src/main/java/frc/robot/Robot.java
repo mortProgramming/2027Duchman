@@ -11,6 +11,7 @@ import org.wpilib.command2.Command;
 import org.wpilib.command2.CommandScheduler;
 
 import frc.robot.util.LogStorage;
+import frc.robot.util.RobotLog;
 
 public class Robot extends TimedRobot {
     private Command m_autonomousCommand;
@@ -26,14 +27,17 @@ public class Robot extends TimedRobot {
         // Vendor logs (CTRE .hoot, REV .revlog) only go to a USB stick; without one they fill the
         // robot's storage (on the roboRIO that broke deploys). Must stay first: REVLib ignores this after any other REV call.
         LogStorage.configure();
+        RobotLog.start();
 
         m_robotContainer = new RobotContainer();
     }
 
     @Override
     public void robotPeriodic() {
+        double loopStart = RobotLog.loopStart();
         m_timeAndJoystickReplay.update();
-        CommandScheduler.getInstance().run(); 
+        CommandScheduler.getInstance().run();
+        RobotLog.loopEnd(loopStart);
     }
 
     @Override

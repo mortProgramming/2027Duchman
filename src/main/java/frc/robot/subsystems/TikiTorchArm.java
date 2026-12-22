@@ -29,6 +29,8 @@ import edu.wpi.first.math.controller.ProfiledPIDController;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
+import frc.robot.util.RobotLog;
+
 /**
  * Tiki torch arm, the coral end effector: one NEO 550 with an absolute encoder on the data port.
  *
@@ -82,6 +84,12 @@ public class TikiTorchArm extends SubsystemBase {
 
     SmartDashboard.putNumber("TikiTorchArm/Degrees", getDegrees());
     SmartDashboard.putNumber("TikiTorchArm/VelocityDegPerSec", getVelocityDegrees());
+    // Target is the last one a pose or hold asked for; it is stale while a jog runs (see Command).
+    SmartDashboard.putNumber("TikiTorchArm/TargetDegrees", controller.getGoal().position);
+    SmartDashboard.putNumber("TikiTorchArm/SetpointDegrees", controller.getSetpoint().position);
+    SmartDashboard.putNumber("TikiTorchArm/CurrentAmps", motor.getOutputCurrent());
+    SmartDashboard.putNumber("TikiTorchArm/AppliedOutput", motor.getAppliedOutput());
+    SmartDashboard.putString("TikiTorchArm/Command", RobotLog.commandName(this));
   }
   public void setArmSpeed(double speed) {
     this.armSpeed = speed;

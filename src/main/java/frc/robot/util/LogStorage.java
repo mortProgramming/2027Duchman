@@ -57,6 +57,11 @@ public final class LogStorage {
     return RobotBase.isSimulation() || usbLogging;
   }
 
+  /** The USB log folder. Only use it when {@link #canLog()} is true. */
+  static String usbLogFolder() {
+    return USB_LOG_FOLDER.getPath();
+  }
+
   /**
    * Call as the very first thing in the Robot constructor: REVLib only honours
    * {@code disableAutoLogging()} before any other REVLib call, and Phoenix starts its auto-log one

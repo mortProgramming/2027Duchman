@@ -29,6 +29,7 @@ import java.util.Set;
 import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -52,6 +53,7 @@ import frc.robot.commands.TeleopSwerve.SpeedLevel;
 import frc.robot.commands.VelocityAlgaeRoller;
 import frc.robot.commands.VelocityTikiTorchRoller;
 import frc.robot.generated.TunerConstants;
+import frc.robot.sim.VirtualRobot;
 import frc.robot.subsystems.AlgaeArm;
 import frc.robot.subsystems.AlgaeRoller;
 import frc.robot.subsystems.Climber;
@@ -85,6 +87,14 @@ public class RobotContainer {
   private final Climber climber = new Climber();
   private final Lights lights = new Lights();
   private final Vision vision = new Vision(drivetrain);
+
+  /** Moving parts for AdvantageScope's 3D view. */
+  private final RobotModel robotModel = new RobotModel(elevator, algaeArm, tikiTorchArm);
+  /** The simulated robot and mill carpet. Null on the real robot. */
+  private final VirtualRobot virtualRobot =
+      RobotBase.isSimulation()
+          ? new VirtualRobot(drivetrain, tikiTorchRoller, algaeRoller, robotModel)
+          : null;
 
   private final CommandPS4Controller driverController =
       new CommandPS4Controller(DRIVER_CONTROLLER_PORT);
@@ -370,6 +380,17 @@ public class RobotContainer {
   }
 
   public Command getAutonomousCommand() {
-    return autoChooser.getSelected();
+    Command auto = autoChooser.getSelected();
+    return virtualRobot == null ? auto : virtualRobot.startingOnSpot(auto);
+  }
+
+  /** Runs every loop after the subsystems have read their sensors. */
+  public void periodic() {
+    robotModel.update();
+  }
+
+  /** Runs every loop in simulation only. */
+  public void simulationPeriodic() {
+    virtualRobot.update();
   }
 }

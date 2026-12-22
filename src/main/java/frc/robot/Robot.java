@@ -11,6 +11,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 
 import frc.robot.util.LogStorage;
+import frc.robot.util.RobotLog;
 
 public class Robot extends TimedRobot {
     private Command m_autonomousCommand;
@@ -26,14 +27,18 @@ public class Robot extends TimedRobot {
         // Vendor logs (CTRE .hoot, REV .revlog) only go to a USB stick; without one they fill the
         // rio and break deploys. Must stay first: REVLib ignores this after any other REV call.
         LogStorage.configure();
+        RobotLog.start();
 
         m_robotContainer = new RobotContainer();
     }
 
     @Override
     public void robotPeriodic() {
+        double loopStart = RobotLog.loopStart();
         m_timeAndJoystickReplay.update();
         CommandScheduler.getInstance().run(); 
+        m_robotContainer.periodic();
+        RobotLog.loopEnd(loopStart);
     }
 
     @Override
@@ -88,5 +93,7 @@ public class Robot extends TimedRobot {
     public void testExit() {}
 
     @Override
-    public void simulationPeriodic() {}
+    public void simulationPeriodic() {
+        m_robotContainer.simulationPeriodic();
+    }
 }

@@ -10,6 +10,7 @@ import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkMaxConfig;
 
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 /**
@@ -37,6 +38,9 @@ public class AlgaeRoller extends SubsystemBase {
   @Override
   public void periodic() {
     motor.setVoltage(rollerSpeed * ROBOT_VOLTAGE);
+
+    SmartDashboard.putNumber("AlgaeRoller/Speed", rollerSpeed);
+    SmartDashboard.putNumber("AlgaeRoller/CurrentAmps", motor.getOutputCurrent());
   }
 
   public void setRollerSpeed(double rollerSpeed) {

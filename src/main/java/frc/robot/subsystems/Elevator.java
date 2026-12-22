@@ -29,6 +29,8 @@ import edu.wpi.first.wpilibj.DutyCycleEncoder;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
+import frc.robot.util.RobotLog;
+
 /**
  * Three-stage elevator: a Vortex on CAN 11, a REV through-bore absolute encoder on DIO 0, and
  * limit switches at both ends.
@@ -112,6 +114,12 @@ public class Elevator extends SubsystemBase {
     SmartDashboard.putNumber("Elevator/Height", getElevatorPositionInches());
     SmartDashboard.putBoolean("Elevator/LowerLimit", getAtLowerLimitSwitch());
     SmartDashboard.putBoolean("Elevator/UpperLimit", getAtUpperLimitSwitch());
+    // Target is the last one a pose or hold asked for; it is stale while a jog runs (see Command).
+    SmartDashboard.putNumber("Elevator/TargetHeight", controller.getGoal().position);
+    SmartDashboard.putNumber("Elevator/SetpointHeight", controller.getSetpoint().position);
+    SmartDashboard.putNumber("Elevator/CurrentAmps", motor.getOutputCurrent());
+    SmartDashboard.putNumber("Elevator/AppliedOutput", motor.getAppliedOutput());
+    SmartDashboard.putString("Elevator/Command", RobotLog.commandName(this));
   }
 
   /** Applies a percent output plus the standing POS_KG bias. See the class note on units. */

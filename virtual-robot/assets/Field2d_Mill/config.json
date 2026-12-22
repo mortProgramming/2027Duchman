@@ -1,0 +1,15 @@
+{
+  "name": "Mill",
+  "isFTC": false,
+  "coordinateSystem": "wall-blue",
+  "topLeft": [
+    45,
+    45
+  ],
+  "bottomRight": [
+    870,
+    495
+  ],
+  "widthInches": 330.0,
+  "heightInches": 180.0
+}

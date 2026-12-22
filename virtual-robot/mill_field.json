@@ -1,0 +1,23 @@
+{
+  "_readme": [
+    "The mill practice field, used by the virtual robot (simulation only, never deployed).",
+    "(0, 0) is the taped corner. +X runs along the 27 ft 6 in side, +Y along the 15 ft side.",
+    "wall_gap_ft: distance from each carpet edge out to the wall there. null = no wall on that side.",
+    "tags: x/y of the tag centre, height of the centre off the floor, and which way the tag faces",
+    "(0 = +X, 90 = +Y, 180 = -X, 270 = -Y).",
+    "obstacles: posts, tables... x/y is the corner nearest (0, 0).",
+    "After an edit: restart the simulation, then run make_assets.py so the 3D field matches.",
+    "PLACEHOLDERS as of 2026-12-21: the wall gaps and the tag spots. Nothing in the mill is measured yet."
+  ],
+  "carpet_length_ft": 27.5,
+  "carpet_width_ft": 15.0,
+  "wall_gap_ft": { "near_short": 0.0, "far_short": 0.0, "bottom_long": 0.0, "top_long": 0.0 },
+  "obstacles": [],
+  "tags": [
+    { "id": 1, "x_ft": 27.5, "y_ft": 5.0, "height_in": 18.0, "facing_deg": 180 },
+    { "id": 2, "x_ft": 27.5, "y_ft": 10.0, "height_in": 18.0, "facing_deg": 180 },
+    { "id": 3, "x_ft": 9.0, "y_ft": 15.0, "height_in": 18.0, "facing_deg": 270 },
+    { "id": 4, "x_ft": 18.0, "y_ft": 15.0, "height_in": 18.0, "facing_deg": 270 }
+  ],
+  "start": { "x_ft": 3.0, "y_ft": 3.0, "heading_deg": 0 }
+}

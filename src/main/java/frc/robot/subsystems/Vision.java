@@ -28,6 +28,7 @@ import edu.wpi.first.cscore.HttpCamera;
 import edu.wpi.first.cscore.MjpegServer;
 import edu.wpi.first.math.Matrix;
 import edu.wpi.first.math.VecBuilder;
+import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.numbers.N1;
 import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.networktables.DoubleArrayPublisher;
@@ -36,6 +37,7 @@ import edu.wpi.first.networktables.NetworkTableInstance;
 import edu.wpi.first.networktables.Publisher;
 import edu.wpi.first.networktables.StringArrayPublisher;
 import edu.wpi.first.networktables.StringPublisher;
+import edu.wpi.first.networktables.StructArrayPublisher;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -74,6 +76,15 @@ public class Vision extends SubsystemBase {
 
   private static final Matrix<N3, N1> VISION_STD_DEVS =
       VecBuilder.fill(VISION_XY_STD_DEV_METERS, VISION_XY_STD_DEV_METERS, VISION_HEADING_STD_DEV_RAD);
+
+  /**
+   * The same estimate as a real Pose2d for AdvantageScope, whose 2027 version no longer draws number
+   * arrays. An array so it can be emptied, which hides the vision robot when there is no estimate.
+   */
+  private final StructArrayPublisher<Pose2d> visionPose =
+      NetworkTableInstance.getDefault()
+          .getStructArrayTopic("/SmartDashboard/Vision/EstimatedPose", Pose2d.struct)
+          .publish();
 
   /** Vision estimate as a second robot on the existing "Pose" Field2d that Telemetry publishes. */
   private final DoubleArrayPublisher fieldVisionPose =
@@ -329,7 +340,9 @@ public class Vision extends SubsystemBase {
           new double[] {
             estimate.pose.getX(), estimate.pose.getY(), estimate.pose.getRotation().getDegrees()
           });
+      visionPose.set(new Pose2d[] {estimate.pose});
     } else {
+      visionPose.set(new Pose2d[0]);
       fieldVisionPose.set(new double[0]); // hides the vision robot on the Field widget
     }
 

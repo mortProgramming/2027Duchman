@@ -28,6 +28,8 @@ import edu.wpi.first.math.controller.ProfiledPIDController;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
+import frc.robot.util.RobotLog;
+
 /**
  * Algae arm: one NEO 550 with a duty-cycle absolute encoder plugged into the SparkMax data port.
  *
@@ -80,6 +82,12 @@ public class AlgaeArm extends SubsystemBase {
 
     SmartDashboard.putNumber("AlgaeArm/Degrees", getDegrees());
     SmartDashboard.putNumber("AlgaeArm/VelocityDegPerSec", getVelocityDegrees());
+    // Target is the last one a pose or hold asked for; it is stale while a jog runs (see Command).
+    SmartDashboard.putNumber("AlgaeArm/TargetDegrees", controller.getGoal().position);
+    SmartDashboard.putNumber("AlgaeArm/SetpointDegrees", controller.getSetpoint().position);
+    SmartDashboard.putNumber("AlgaeArm/CurrentAmps", motor.getOutputCurrent());
+    SmartDashboard.putNumber("AlgaeArm/AppliedOutput", motor.getAppliedOutput());
+    SmartDashboard.putString("AlgaeArm/Command", RobotLog.commandName(this));
   }
 
   /**

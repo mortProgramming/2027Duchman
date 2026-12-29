@@ -48,6 +48,56 @@
       "path_id": "path-6362a77e-6359-4de4-8832-06efe9da9771",
       "display_name": "Mill loop",
       "file_name": "Mill loop.json"
+    },
+    {
+      "path_id": "path-f9cd32bf-0c0d-4e9a-8eb5-ebab7a4ad692",
+      "display_name": "Mill forward",
+      "file_name": "Mill forward.json"
+    },
+    {
+      "path_id": "path-69023259-e1d2-4925-81e8-569f65220c91",
+      "display_name": "Mill chase",
+      "file_name": "Mill chase.json"
+    },
+    {
+      "path_id": "path-f2c51236-c872-49b9-8cab-a287a147c702",
+      "display_name": "EVE fuel run",
+      "file_name": "EVE fuel run.json"
+    },
+    {
+      "path_id": "path-a987e330-c933-4c18-a610-3dfbbabbce5a",
+      "display_name": "Coral 1 to square",
+      "file_name": "Coral 1 to square.json"
+    },
+    {
+      "path_id": "path-3505edf7-eecb-4892-9d89-a0af8afa5509",
+      "display_name": "Coral 2 to reef left",
+      "file_name": "Coral 2 to reef left.json"
+    },
+    {
+      "path_id": "path-a82bd0cc-7558-4fda-a743-1914db694e29",
+      "display_name": "Coral 3 score left",
+      "file_name": "Coral 3 score left.json"
+    },
+    {
+      "path_id": "path-c331249e-f002-46e1-8ebb-bd811af1d89a",
+      "display_name": "Coral 4 back to square",
+      "file_name": "Coral 4 back to square.json"
+    },
+    {
+      "path_id": "path-0fa1016f-93de-41d3-97a8-829d21b652e5",
+      "display_name": "Coral 5 to reef right",
+      "file_name": "Coral 5 to reef right.json"
+    },
+    {
+      "path_id": "path-c9f34c65-629a-4ab5-b9e4-08cac3acb197",
+      "display_name": "Coral 6 score right",
+      "file_name": "Coral 6 score right.json"
+    },
+    {
+      "path_id": "path-25d3ce15-d771-49b0-951a-99ba80841df0",
+      "display_name": "Coral 7 back off",
+      "file_name": "Coral 7 back off.json"
     }
   ],
   "path_groups": [

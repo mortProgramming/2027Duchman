@@ -9,11 +9,14 @@ import com.ctre.phoenix6.CANBus;
 import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.math.trajectory.TrapezoidProfile.Constraints;
 
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.util.UnitConversions;
+
 import frc.robot.generated.TunerConstants;
 
 /**
  * FIRST Team 11 M.O.R.T. — Dutchman, kept running as the 2027 test and driver-tryout robot.
- * Platform: SystemCore on WPILib 2027 alpha-7. This is the code to deploy: SystemCore
+ * Platform: SystemCore on the WPILib 2027.1 beta. Not deployed yet. SystemCore
  * replaced the roboRIO for good on 2026-12-22. The old roboRIO code is in 2027Duchman.
  * Drivetrain: 4x SDS MK4i, Kraken X60 drive + steer, CANcoder azimuth, Pigeon 2, all on
  * their own SystemCore CAN port (see CanConstants).
@@ -396,11 +399,14 @@ public final class Constants {
      * station laptops. A laptop on the radio opens this URL directly; a laptop on the robot's
      * USB cable cannot reach it and uses the relay ({@link #CAMERA_RELAY_PORT}) instead.
      */
-    public static final String CAMERA_STREAM_URL = "http://10.0.11.11:5800";
+    public static final String CAMERA_IP = "10.0.11.11";
+
+    public static final int CAMERA_STREAM_PORT = 5800;
+    public static final String CAMERA_STREAM_URL = "http://" + CAMERA_IP + ":" + CAMERA_STREAM_PORT;
 
     /**
      * Port SystemCore relays the Limelight stream on, so Elastic can show it over the USB cable
-     * (http://172.26.0.1:1181/?action=stream). 1181 is the first port WPILib's own camera
+     * (http://172.26.0.1:1181). 1181 is the first port WPILib's own camera
      * servers use, and the range the FRC field network allows for camera streams.
      */
     public static final int CAMERA_RELAY_PORT = 1181;
@@ -538,5 +544,58 @@ public final class Constants {
     public static final double TRANSLATION_KP = 5.0;
     public static final double ROTATION_KP = 3.0;
     public static final double CROSS_TRACK_KP = 2.0;
+  }
+
+  /** Chasing a game piece in autonomous: see ChasePiece and PieceCamera. Only tried in simulation. */
+  public static final class ChaseConstants {
+    private ChaseConstants() {}
+
+    // ---- Camera. The Limelight runs one pipeline at a time, so tags aren't seen while chasing. ----
+    public static final int TAG_PIPELINE = 0;
+    /** Needs an object detection model. The real camera has none yet. */
+    public static final int PIECE_PIPELINE = 1;
+    /** The piece's number in the model's label list. */
+    public static final int PIECE_CLASS = 0;
+
+    // The Limelight 4's own numbers for its lens (limelight-backup hwreport.json), at 1280 x 800.
+    public static final double IMAGE_WIDTH_PIXELS = 1280;
+    public static final double IMAGE_HEIGHT_PIXELS = 800;
+    public static final double IMAGE_CENTER_X_PIXELS = 633.4;
+    public static final double IMAGE_CENTER_Y_PIXELS = 416.3;
+    public static final double IMAGE_FOCAL_PIXELS = 734.0;
+
+    /** Algae is a 16.25 in ball. */
+    public static final double PIECE_RADIUS_METERS = 0.206;
+
+    // ---- Driving ----
+    /**
+     * Event trigger names that mark where on a BLine path the robot may leave it for a piece. Place
+     * both on the path in the BLine editor. "Chase On 3" means pieces up to 3 ft from the path.
+     */
+    public static final String CHASE_ON = "Chase On";
+    public static final String CHASE_OFF = "Chase Off";
+    /** How far from the marked stretch a piece may be when the trigger doesn't say. */
+    public static final double DEFAULT_REACH_FEET = 5;
+    /** Pieces outside this box are ignored, so the robot stays on the 27.5 x 15 ft mill carpet. */
+    public static final Translation2d SAFE_MIN =
+        new Translation2d(UnitConversions.feetToMeters(1.5), UnitConversions.feetToMeters(1.5));
+    public static final Translation2d SAFE_MAX =
+        new Translation2d(UnitConversions.feetToMeters(26), UnitConversions.feetToMeters(13.5));
+    /** Robot centre to piece centre when the arm is over it. Bumper to centre is 0.49 m. */
+    public static final double GRAB_DISTANCE_METERS = 0.65;
+    /** The algae arm is low enough to drive up to a piece. Its floor pose is -27. */
+    public static final double ARM_DOWN_DEG = -20;
+    /** Pictures in a row before it believes there is a piece. */
+    public static final int SIGHTINGS_NEEDED = 5;
+    /** Bend the path again once the piece turns out to be this far from where it was aiming. */
+    public static final double REPLAN_DISTANCE_METERS = 0.08;
+    /** Give up and go back to the path if a piece it was driving to hasn't been seen for this long. */
+    public static final double LOST_SECONDS = 1.0;
+    /** Give up on a piece after chasing it this long, for one that keeps rolling away. */
+    public static final double GIVE_UP_SECONDS = 6.0;
+    /** How far past the piece to get back on the path. */
+    public static final double REJOIN_METERS = 0.6;
+    /** Stop updating the piece's position once the robot's centre is this close. */
+    public static final double LOCK_DISTANCE_METERS = 1.1;
   }
 }

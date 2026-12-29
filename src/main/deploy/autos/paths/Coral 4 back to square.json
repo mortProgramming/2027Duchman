@@ -1,0 +1,97 @@
+{
+  "path_elements": [
+    {
+      "type": "waypoint",
+      "translation_target": {
+        "x_meters": 6.9791,
+        "y_meters": 2.4153,
+        "intermediate_handoff_radius_meters": 0.3,
+        "handoff_radius_source": "auto"
+      },
+      "rotation_target": {
+        "rotation_radians": 0.0,
+        "profiled_rotation": true
+      }
+    },
+    {
+      "type": "waypoint",
+      "translation_target": {
+        "x_meters": 6.2789,
+        "y_meters": 2.4153,
+        "intermediate_handoff_radius_meters": 0.3,
+        "handoff_radius_source": "auto"
+      },
+      "rotation_target": {
+        "rotation_radians": 0.0,
+        "profiled_rotation": true
+      }
+    },
+    {
+      "type": "event_trigger",
+      "t_ratio": 0.05,
+      "lib_key": "Arm station"
+    },
+    {
+      "type": "waypoint",
+      "translation_target": {
+        "x_meters": 4.8768,
+        "y_meters": 2.7432,
+        "intermediate_handoff_radius_meters": 0.5,
+        "handoff_radius_source": "auto"
+      },
+      "rotation_target": {
+        "rotation_radians": 0.0,
+        "profiled_rotation": true
+      }
+    },
+    {
+      "type": "event_trigger",
+      "t_ratio": 0.95,
+      "lib_key": "Get coral"
+    },
+    {
+      "type": "waypoint",
+      "translation_target": {
+        "x_meters": 1.6764,
+        "y_meters": 3.048,
+        "intermediate_handoff_radius_meters": 0.3,
+        "handoff_radius_source": "auto"
+      },
+      "rotation_target": {
+        "rotation_radians": 1.570796,
+        "profiled_rotation": true
+      }
+    }
+  ],
+  "tank_drive_direction": "forward",
+  "constraints": {
+    "max_velocity_meters_per_sec": [
+      {
+        "value": 2.0,
+        "start_ordinal": 0,
+        "end_ordinal": 3
+      }
+    ],
+    "max_acceleration_meters_per_sec2": [
+      {
+        "value": 2.0,
+        "start_ordinal": 0,
+        "end_ordinal": 3
+      }
+    ],
+    "max_velocity_deg_per_sec": [
+      {
+        "value": 180,
+        "start_ordinal": 0,
+        "end_ordinal": 3
+      }
+    ],
+    "max_acceleration_deg_per_sec2": [
+      {
+        "value": 360,
+        "start_ordinal": 0,
+        "end_ordinal": 3
+      }
+    ]
+  }
+}

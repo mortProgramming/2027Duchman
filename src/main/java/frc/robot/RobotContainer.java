@@ -14,38 +14,65 @@ import static frc.robot.Constants.DrivetrainConstants.AUTO_CREEP_SPEED_MPS;
 import static frc.robot.Constants.DrivetrainConstants.AUTO_DRIVE_SECONDS;
 import static frc.robot.Constants.DrivetrainConstants.MAX_SPEED_MPS;
 import static frc.robot.Constants.DrivetrainConstants.RAISED_ELEVATOR_HEIGHT_INCHES;
+import static frc.robot.Constants.ElevatorConstants.INTAKE_HEIGHT;
 import static frc.robot.Constants.ElevatorConstants.JOG_SPEED;
+import static frc.robot.Constants.ElevatorConstants.L1_HEIGHT;
+import static frc.robot.Constants.ElevatorConstants.L2_HEIGHT;
+import static frc.robot.Constants.ElevatorConstants.L3_HEIGHT;
+import static frc.robot.Constants.ElevatorConstants.L4_HEIGHT;
+import static frc.robot.Constants.ElevatorConstants.REST_HEIGHT;
 import static frc.robot.Constants.OperatorConstants.DRIVER_CONTROLLER_PORT;
 import static frc.robot.Constants.OperatorConstants.DRIVE_DEADBAND;
 import static frc.robot.Constants.OperatorConstants.OPERATOR_CONTROLLER_PORT;
+import static frc.robot.Constants.TikiTorchArmConstants.ALGAE_CLEAR;
+import static frc.robot.Constants.TikiTorchArmConstants.INTAKE;
+import static frc.robot.Constants.TikiTorchArmConstants.L1_SCORE;
+import static frc.robot.Constants.TikiTorchArmConstants.L2_SCORE;
+import static frc.robot.Constants.TikiTorchArmConstants.L3_SCORE;
+import static frc.robot.Constants.TikiTorchArmConstants.L4_SCORE;
 
 import com.ctre.phoenix6.swerve.SwerveRequest;
 
 import bline.commands.FollowPathV2;
 import bline.following.DriveType;
+import bline.field.FlippingUtil;
 import bline.path.Path;
 
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
 
 import org.wpilib.math.controller.PIDController;
+import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.driverstation.Alliance;
 import org.wpilib.driverstation.DriverStationErrors;
+import org.wpilib.driverstation.MatchState;
 import org.wpilib.tunable.Selectable;
 import org.wpilib.telemetry.Telemetry;
 import org.wpilib.tunable.TunableDouble;
 import org.wpilib.tunable.Tunables;
 import org.wpilib.command2.Command;
+import org.wpilib.command2.CommandScheduler;
 import org.wpilib.command2.Commands;
+import org.wpilib.command2.Subsystem;
 import org.wpilib.command2.button.CommandDualSenseController;
 import org.wpilib.command2.button.CommandXboxController;
 import org.wpilib.command2.button.RobotModeTriggers;
 import org.wpilib.command2.button.Trigger;
 
 import frc.robot.commands.MoveTikiTorchArm;
+import frc.robot.Constants.ChaseConstants;
+import frc.robot.commands.ChasePiece;
 import frc.robot.commands.Climb;
 import frc.robot.commands.Elevate;
 import frc.robot.commands.MoveAlgaeArm;
 import frc.robot.commands.MoveElevator;
+import frc.robot.commands.PathSeries;
 import frc.robot.commands.SetAlgaeArm;
 import frc.robot.commands.SetEndeffector;
 import frc.robot.commands.SetTikiTorchArm;
@@ -64,6 +91,8 @@ import frc.robot.subsystems.Lights;
 import frc.robot.subsystems.TikiTorchArm;
 import frc.robot.subsystems.TikiTorchRoller;
 import frc.robot.subsystems.Vision;
+import frc.robot.util.PieceCamera;
+import frc.robot.util.RobotAvoider;
 
 /**
  * Binds hardware to commands.
@@ -77,24 +106,25 @@ import frc.robot.subsystems.Vision;
  * singletons the way the 2025 code did.
  */
 public class RobotContainer {
-  private final CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
+  // Not private, because the playground simulator (2027Playground, same package) uses them.
+  final CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
 
-  private final Elevator elevator = new Elevator();
-  private final AlgaeArm algaeArm = new AlgaeArm();
-  private final AlgaeRoller algaeRoller = new AlgaeRoller();
-  private final TikiTorchArm tikiTorchArm = new TikiTorchArm();
-  private final TikiTorchRoller tikiTorchRoller = new TikiTorchRoller();
+  final Elevator elevator = new Elevator();
+  final AlgaeArm algaeArm = new AlgaeArm();
+  final AlgaeRoller algaeRoller = new AlgaeRoller();
+  final TikiTorchArm tikiTorchArm = new TikiTorchArm();
+  final TikiTorchRoller tikiTorchRoller = new TikiTorchRoller();
   private final Climber climber = new Climber();
   private final Lights lights = new Lights();
   private final Vision vision = new Vision(drivetrain);
 
-  private final CommandDualSenseController driverController =
+  final CommandDualSenseController driverController =
       new CommandDualSenseController(DRIVER_CONTROLLER_PORT);
-  private final CommandXboxController operatorController =
+  final CommandXboxController operatorController =
       new CommandXboxController(OPERATOR_CONTROLLER_PORT);
 
   private final SwerveTelemetry logger = new SwerveTelemetry(MAX_SPEED_MPS);
-  private final Selectable<Command> autoChooser = new Selectable<>();
+  final Selectable<Command> autoChooser = new Selectable<>();
 
   /** BLine follower gains, editable from the dashboard. Read each time a path auto starts. */
   private final TunableDouble translationKp = Tunables.addDouble("BLine/TranslationKP", TRANSLATION_KP);
@@ -106,9 +136,22 @@ public class RobotContainer {
   private final SwerveRequest.Idle idle = new SwerveRequest.Idle();
 
   /** Held so the speed-level buttons can change its speed without interrupting it. */
-  private final TeleopSwerve teleopSwerve;
+  final TeleopSwerve teleopSwerve;
+
+  /** Null on the real robot. */
+  private final SimHooks sim;
 
   public RobotContainer() {
+    this(null);
+  }
+
+  /** @param sim only for a simulator; null on the real robot */
+  RobotContainer(SimHooks sim) {
+    this.sim = sim;
+    // BLine flips paths around a corner origin. The 2027 origin is the center of the field, so size 0.
+    FlippingUtil.fieldSizeX = 0;
+    FlippingUtil.fieldSizeY = 0;
+
     // WPILib 2027 pads apply their own 0.1 deadband. TeleopSwerve and the jog bindings already do, so
     // turn the built-in one off or it is applied twice and the sticks feel dead near the centre.
     driverController.getController().setLeftXDeadband(0);
@@ -121,10 +164,10 @@ public class RobotContainer {
     teleopSwerve =
         new TeleopSwerve(
             drivetrain,
-            () -> -driverController.getLeftY(),
-            () -> -driverController.getLeftX(),
-            () -> -driverController.getRightX(),
-            driverController.R1(),
+            () -> stick(-driverController.getLeftY(), "forward", "back"),
+            () -> stick(-driverController.getLeftX(), "left", "right"),
+            () -> stick(-driverController.getRightX(), "turnLeft", "turnRight"),
+            drivingButton(driverController.R1()),
             () -> elevator.getElevatorPositionInches() >= RAISED_ELEVATOR_HEIGHT_INCHES);
     drivetrain.setDefaultCommand(teleopSwerve);
 
@@ -167,9 +210,27 @@ public class RobotContainer {
     // Mill loop: a 14 ft x 6 ft rectangle on the mill carpet (27.5 x 15 ft), drawn on the "Mill
     // carpet" field in BLine Web. Starts and ends at (3 ft, 3 ft) facing +X: forward 14 ft, strafe
     // left 6 ft turning to 90 deg, back 14 ft sideways, home turning to 0. 1.0 m/s, 90 deg/s, about
-    // 13 s. Tape the start spot and measure how far from it the robot stops. BLUE alliance only:
-    // the follower flips red paths with the full field size, which is off the carpet.
+    // 13 s. Tape the start spot and measure how far from it the robot stops. Either alliance: test
+    // autos run from wherever the robot is.
     autoChooser.add("Mill: Loop", blineTestAuto("Mill loop"));
+    // The mill autos below use real spots on the mill carpet (corner origin, as drawn in BLine), so they
+    // are never flipped, and they set the robot's position and heading from the path. Put the robot on
+    // the path's start, facing the way it is drawn. NOT tried on the real robot yet: see README.
+    //
+    // These two leave the path for an algae on the stretch marked "Chase On" to "Chase Off" in BLine.
+    // The camera needs an object detection model on PIECE_PIPELINE; without one they just drive the path.
+    autoChooser.add("Mill: Forward", chaseAuto("Mill forward"));
+    autoChooser.add("Mill: Chase", chaseAuto("Mill chase"));
+    // Two corals from the square to L4, driving the "Coral 1" to "Coral 7" paths. Moves the elevator.
+    PathSeries.registerArm(
+        Map.of(
+            "station", () -> moveArm(INTAKE_HEIGHT, INTAKE, SetEndeffector::intake),
+            "L1", () -> moveArm(L1_HEIGHT, L1_SCORE, SetEndeffector::l1),
+            "L2", () -> moveArm(L2_HEIGHT, L2_SCORE, SetEndeffector::l2),
+            "L3", () -> moveArm(L3_HEIGHT, L3_SCORE, SetEndeffector::l3),
+            "L4", () -> moveArm(L4_HEIGHT, L4_SCORE, SetEndeffector::teleopL4),
+            "rest", () -> moveArm(REST_HEIGHT, ALGAE_CLEAR, SetEndeffector::rest)));
+    autoChooser.add("Mill: Coral", coralAuto());
     Tunables.publish("Auto Chooser", autoChooser);
 
     // BLine tuning. The gains (translationKp and friends above) start at the Constants values every
@@ -183,7 +244,17 @@ public class RobotContainer {
         entry -> Telemetry.log(entry.getFirst(), entry.getSecond()));
   }
 
-  private Command setSpeedLevel(SpeedLevel level) {
+  /** A driver stick. On the real robot it is just the stick. */
+  private double stick(double value, String more, String less) {
+    return sim == null ? value : sim.stick(value, more, less);
+  }
+
+  /** A driver button. On the real robot it is just the button. */
+  private Trigger drivingButton(Trigger button) {
+    return sim == null ? button : button.and(() -> !sim.areDriverButtonsOff());
+  }
+
+  Command setSpeedLevel(SpeedLevel level) {
     return Commands.runOnce(() -> teleopSwerve.setSpeedLevel(level))
         .ignoringDisable(true)
         .withName("Speed " + level.name().toLowerCase());
@@ -193,8 +264,7 @@ public class RobotContainer {
     // L1 re-zeroes the field-centric heading, as on EVE and MiniSwerve. Press it only with the robot facing straight away
     // from your own driver station: vision (MegaTag2) takes this heading as the field heading.
     // Vision re-seeds its position afterwards, because every MegaTag2 position depends on heading.
-    driverController
-        .L1()
+    drivingButton(driverController.L1())
         .onTrue(
             drivetrain.runOnce(
                 () -> {
@@ -202,19 +272,19 @@ public class RobotContainer {
                   vision.requestReseed();
                 }));
 
-    driverController.cross().whileTrue(drivetrain.applyRequest(() -> brake));
+    drivingButton(driverController.cross()).whileTrue(drivetrain.applyRequest(() -> brake));
 
     // Speed levels: Square = slow, Triangle = medium, Circle = fast. Starts slow every boot.
     // Percentages are in DrivetrainConstants; the current level shows in Elastic as
     // Drive/SpeedLevel. These require nothing, so pressing one changes speed mid-drive without
     // interrupting driving. (Circle used to point the wheels, a CTRE template bring-up tool.)
-    driverController.square().onTrue(setSpeedLevel(SpeedLevel.SLOW));
-    driverController.triangle().onTrue(setSpeedLevel(SpeedLevel.MEDIUM));
-    driverController.circle().onTrue(setSpeedLevel(SpeedLevel.FAST));
+    drivingButton(driverController.square()).onTrue(setSpeedLevel(SpeedLevel.SLOW));
+    drivingButton(driverController.triangle()).onTrue(setSpeedLevel(SpeedLevel.MEDIUM));
+    drivingButton(driverController.circle()).onTrue(setSpeedLevel(SpeedLevel.FAST));
 
     // Deep climb stays on the driver pad, as at Worlds. The person watching the cage runs it.
-    driverController.dpadRight().onTrue(Climb.up(climber));
-    driverController.dpadLeft().onTrue(Climb.down(climber));
+    drivingButton(driverController.dpadRight()).onTrue(Climb.up(climber));
+    drivingButton(driverController.dpadLeft()).onTrue(Climb.down(climber));
 
     // Hold the configured neutral mode while disabled instead of coasting freely.
     RobotModeTriggers.disabled()
@@ -278,10 +348,15 @@ public class RobotContainer {
    * is an {@code ApplyRobotVelocity} request, which is the robot-relative entry point the follower
    * expects.
    *
-   * <p>{@code withDefaultShouldFlip()} mirrors paths for the red alliance using the Driver
-   * Station, so one authored path serves both sides.
+   * <p>Paths are drawn driving toward +X. On the 2027 field that is away from the red wall, so blue
+   * flips them. BLine's own default flips red, from before the field directions changed.
    */
   private FollowPathV2.Builder buildPathFollower() {
+    return buildPathFollower(UnaryOperator.identity());
+  }
+
+  /** @param limit has the last word on the driving speeds, so a command can hold the robot back */
+  private FollowPathV2.Builder buildPathFollower(UnaryOperator<ChassisVelocities> limit) {
     Path.setDefaultGlobalConstraints(
         new Path.DefaultGlobalConstraints(
             MAX_VELOCITY_MPS,
@@ -300,11 +375,11 @@ public class RobotContainer {
             () -> drivetrain.getState().Pose,
             drivetrain::resetPose,
             () -> drivetrain.getState().Velocity,
-            velocity -> drivetrain.setControl(autoDrive.withVelocity(velocity)),
+            velocity -> drivetrain.setControl(autoDrive.withVelocity(limit.apply(velocity))),
             new PIDController(translationKp.get(), 0, 0),
             new PIDController(rotationKp.get(), 0, 0),
             new PIDController(crossTrackKp.get(), 0, 0))
-        .withDefaultShouldFlip();
+        .withShouldFlip(() -> MatchState.getAlliance().orElse(Alliance.RED) == Alliance.BLUE);
   }
 
   /**
@@ -348,7 +423,7 @@ public class RobotContainer {
    * lined up with L1 first turns to the path's start heading and drives off its line (Spin 360
    * went 360 + 90 that way). Field paths must not use this: they need the real field heading.
    */
-  private Command blineTestAuto(String pathName) {
+  Command blineTestAuto(String pathName) {
     return Commands.sequence(
         drivetrain.runOnce(
             () -> {
@@ -356,6 +431,158 @@ public class RobotContainer {
               vision.requestReseed();
             }),
         blinePathAuto(pathName));
+  }
+
+  // ---- Mill autos ----
+
+  /**
+   * Slowest turn while it still has turning to do. Without it the last few degrees are too slow to beat
+   * wheel friction, and the robot sits at the end of a path until it times out. MiniSwerve needed it too.
+   */
+  private static final double MIN_TURN_DEG_PER_SEC = 40;
+
+  /** Dutchman's middle to its bumper corner, from the CAD outline (978 x 877 mm). */
+  private static final double OWN_RADIUS_METERS = 0.657;
+
+  /**
+   * Tells the mill autos where other robots are, so they can steer around them. Nothing on the robot
+   * can see other robots yet, so this is switched off.
+   */
+  private RobotAvoider.View otherRobots =
+      new RobotAvoider.View() {
+        @Override
+        public boolean isOn() {
+          return false;
+        }
+
+        @Override
+        public List<Translation2d> robots(Pose2d here) {
+          return List.of();
+        }
+
+        @Override
+        public List<double[]> boxes() {
+          return List.of();
+        }
+      };
+
+  /** For the simulator now, and a camera that can spot robots later. */
+  void setOtherRobots(RobotAvoider.View view) {
+    otherRobots = view;
+  }
+
+  final PathSeries coralPaths =
+      new PathSeries(
+          "Coral",
+          this::followMillPath,
+          () -> VelocityTikiTorchRoller.intake(tikiTorchRoller),
+          () -> VelocityTikiTorchRoller.outtake(tikiTorchRoller),
+          this::isArmThere,
+          () -> this.chasing != null && this.chasing.isWaiting());
+
+  /** Where the last "Arm" trigger sent the elevator (inches) and the coral arm (degrees). */
+  private double armHeight = Double.NaN;
+
+  private double armAngle = Double.NaN;
+
+  /** The mill path running now. Its speed limit has the last word on every follower after the first. */
+  private ChasePiece chasing;
+
+  /** The line the running mill auto means to drive, for drawing. */
+  List<Translation2d> getPlanned() {
+    return chasing == null ? List.of() : chasing.getPlanned();
+  }
+
+  private interface ArmPose {
+    Command to(Elevator elevator, TikiTorchArm tikiTorchArm, AlgaeArm algaeArm);
+  }
+
+  /** Runs beside the auto, not inside it, so the arm keeps holding while the robot drives on. */
+  private void moveArm(double height, double angle, ArmPose pose) {
+    armHeight = height;
+    armAngle = angle;
+    CommandScheduler.getInstance().schedule(pose.to(elevator, tikiTorchArm, algaeArm));
+  }
+
+  private boolean isArmThere() {
+    return Math.abs(elevator.getElevatorPositionInches() - armHeight) < 1.5
+        && Math.abs(tikiTorchArm.getDegrees() - armAngle) < 5;
+  }
+
+  /**
+   * Follows one mill path, picking up to {@code maxPieces} algae off it on the way.
+   *
+   * @param first whether to set the robot's position and heading from the path's start
+   */
+  private ChasePiece millPath(Path path, boolean first, int maxPieces) {
+    path.setPathConstraints(path.getPathConstraints().setMinVelocityDegPerSec(MIN_TURN_DEG_PER_SEC));
+    return new ChasePiece(
+        "Dutchman",
+        drivetrain,
+        path,
+        () -> drivetrain.getState().Pose,
+        new PieceCamera(),
+        p -> {
+          FollowPathV2 follow =
+              buildPathFollower(v -> chasing.limitFirst(v)).withShouldFlip(() -> false).build(p);
+          return first ? follow.withPoseReset() : follow;
+        },
+        p -> buildPathFollower(v -> chasing.limit(v)).withShouldFlip(() -> false).build(p),
+        ChaseConstants.GRAB_DISTANCE_METERS,
+        maxPieces,
+        () -> maxPieces == 0 || algaeArm.getDegrees() < ChaseConstants.ARM_DOWN_DEG,
+        new RobotAvoider(otherRobots, OWN_RADIUS_METERS));
+  }
+
+  private Command followMillPath(Path path, boolean first) {
+    ChasePiece follow = millPath(path, first, 0);
+    return follow.beforeStarting(() -> chasing = follow);
+  }
+
+  /** Follows a path, picking up one algae if the camera sees it, then holds the drivetrain. */
+  Command chaseAuto(String pathName) {
+    return millAuto(
+            () -> {
+              ChasePiece chase = millPath(new Path(pathName), true, 1);
+              chasing = chase;
+              // Arm down and roller in as soon as it goes for a piece; up again half a second after it.
+              return chase.deadlineFor(
+                  Commands.sequence(
+                      Commands.waitUntil(chase::isIntaking),
+                      Commands.deadline(
+                          Commands.waitUntil(() -> !chase.isIntaking()),
+                          SetEndeffector.floor(elevator, tikiTorchArm, algaeArm),
+                          VelocityAlgaeRoller.intake(algaeRoller)),
+                      SetEndeffector.rest(elevator, tikiTorchArm, algaeArm)));
+            },
+            Set.of(drivetrain, elevator, tikiTorchArm, algaeArm, algaeRoller))
+        // Positions from before this auto mean nothing on the mill carpet.
+        .beforeStarting(vision::requestReseed)
+        .withName("Chase " + pathName);
+  }
+
+  Command coralAuto() {
+    return millAuto(coralPaths::build, Set.of(drivetrain, tikiTorchRoller))
+        // Without tags, being set down 1 degree wrong misses the reef by 4 in.
+        .beforeStarting(() -> vision.setAllowedInAuto(true))
+        .finallyDo(() -> vision.setAllowedInAuto(false))
+        .withName("Mill: Coral"); // last, because every step above makes a new command without it
+  }
+
+  /** Builds the auto when it starts, so a bad path reports an error instead of crashing the code. */
+  private Command millAuto(Supplier<Command> auto, Set<Subsystem> uses) {
+    return Commands.sequence(
+            Commands.defer(
+                () -> {
+                  try {
+                    return auto.get();
+                  } catch (RuntimeException e) {
+                    DriverStationErrors.reportError("Mill auto: " + e.getMessage(), false);
+                    return Commands.none();
+                  }
+                },
+                uses),
+            drivetrain.applyRequest(() -> idle));
   }
 
   /** Faces away from the wall, creeps forward, then holds the drivetrain for the rest of auto. */

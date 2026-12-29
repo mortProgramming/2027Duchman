@@ -122,6 +122,11 @@ public class TikiTorchArm extends SubsystemBase {
     return motor.getAbsoluteEncoder().getVelocity().get() * 360;
   }
 
+  /** For the simulator only: it sets the arm angle through this. */
+  public SparkMax getMotorForSim() {
+    return motor;
+  }
+
   public ProfiledPIDController getController() {
     return controller;
   }

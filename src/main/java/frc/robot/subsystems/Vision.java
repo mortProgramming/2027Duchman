@@ -54,13 +54,13 @@ import frc.robot.util.LimelightHelpers;
  * {@link #periodic()}. MegaTag2 uses the gyro to resolve the tag ambiguity that makes MegaTag1
  * jittery with a single tag in view, which is most of the time on this field. The cost is that
  * the yaw has to be correct <i>in field terms</i>: 0 degrees = facing the red alliance wall. The
- * gyro reads 0 at boot whichever way the robot faces, so the driver must press R1 with the robot
+ * gyro reads 0 at boot whichever way the robot faces, so the driver must press L1 with the robot
  * facing away from their own driver station before vision positions mean anything. If the
  * heading is wrong, the pose is wrong, and it will look like a camera problem.
  *
  * <p><b>Seeding.</b> Odometry starts at (0, 0) — the field corner — at boot. The jump guard below
  * would reject every real estimate against that, so vision would silently never correct anything.
- * Instead, the first trustworthy estimate after boot (or after R1 re-zeroes the heading) snaps the
+ * Instead, the first trustworthy estimate after boot (or after L1 re-zeroes the heading) snaps the
  * robot's position straight to it, and while disabled it keeps snapping, since the robot is not
  * moving. Only once seeded and enabled does the jump guard apply, with estimates blended in
  * through the pose estimator.
@@ -97,7 +97,7 @@ public class Vision extends SubsystemBase {
   private boolean seeded = false;
 
   /**
-   * False from boot until someone sets the heading (R1, or the bench "Seed heading from tag"
+   * False from boot until someone sets the heading (L1, or the bench "Seed heading from tag"
    * button). The gyro reads 0 at boot whichever way the robot faces, and MegaTag2 believes the
    * heading it is given, so until then every vision position is wrong and must not move the robot.
    */
@@ -197,7 +197,7 @@ public class Vision extends SubsystemBase {
    */
   public void requestReseed() {
     seeded = false;
-    // Every caller (R1, the bench seed button) has just set a deliberate heading.
+    // Every caller (L1, the bench seed button) has just set a deliberate heading.
     headingSet = true;
   }
 
@@ -205,13 +205,13 @@ public class Vision extends SubsystemBase {
    * Bench-test only: set the robot heading to what MegaTag1 says it is, from the tag in view.
    *
    * <p>MegaTag2 needs a heading consistent with the field map: the camera has to be facing the
-   * front of the tag as the map places it. On a real field, R1 with the robot facing away from your
+   * front of the tag as the map places it. On a real field, L1 with the robot facing away from your
    * driver station does that. On the bench, with a tag taped up somewhere that is not its field
    * position, no real heading matches the map, so MegaTag2 returns nothing (all zeros, field
    * centre in Elastic). MegaTag1 does not use the heading, so its yaw is consistent with the map
    * by construction; copying it into the gyro lets MegaTag2 run.
    *
-   * <p>Do not use on a real field: a single-tag MegaTag1 yaw can be ambiguous by a lot. Press R1
+   * <p>Do not use on a real field: a single-tag MegaTag1 yaw can be ambiguous by a lot. Press L1
    * there instead.
    */
   public Command seedHeadingFromTagCommand() {
@@ -291,7 +291,7 @@ public class Vision extends SubsystemBase {
       return "Vision paused in autonomous (VISION_IN_AUTO)";
     }
     if (!headingSet) {
-      return "Heading not set - press R1 (field) or Seed heading from tag (bench)";
+      return "Heading not set - press L1 (field) or Seed heading from tag (bench)";
     }
     // MegaTag2 can see a tag and still fail to solve, while reporting tagCount 1. Limelight OS
     // 2025.x reports that as the exact field centre; 2026.1+ reports (0, 0, 0). Accepting either

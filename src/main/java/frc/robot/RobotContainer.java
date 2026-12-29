@@ -117,14 +117,14 @@ public class RobotContainer {
     operatorController.getController().setLeftYDeadband(0);
     operatorController.getController().setRightYDeadband(0);
 
-    // L1 held = robot-relative driving; released = field-relative.
+    // R1 held = robot-relative driving; released = field-relative.
     teleopSwerve =
         new TeleopSwerve(
             drivetrain,
             () -> -driverController.getLeftY(),
             () -> -driverController.getLeftX(),
             () -> -driverController.getRightX(),
-            driverController.L1(),
+            driverController.R1(),
             () -> elevator.getElevatorPositionInches() >= RAISED_ELEVATOR_HEIGHT_INCHES);
     drivetrain.setDefaultCommand(teleopSwerve);
 
@@ -190,11 +190,11 @@ public class RobotContainer {
   }
 
   private void configureDriverBindings() {
-    // R1 re-zeroes the field-centric heading. Press it only with the robot facing straight away
+    // L1 re-zeroes the field-centric heading, as on EVE and MiniSwerve. Press it only with the robot facing straight away
     // from your own driver station: vision (MegaTag2) takes this heading as the field heading.
     // Vision re-seeds its position afterwards, because every MegaTag2 position depends on heading.
     driverController
-        .R1()
+        .L1()
         .onTrue(
             drivetrain.runOnce(
                 () -> {
@@ -343,9 +343,9 @@ public class RobotContainer {
   }
 
   /**
-   * A BLine path for shop testing: first sets the heading exactly as R1 does, so the path's
+   * A BLine path for shop testing: first sets the heading exactly as L1 does, so the path's
    * "forward" is wherever the robot is facing when auto starts. Without this a robot that wasn't
-   * lined up with R1 first turns to the path's start heading and drives off its line (Spin 360
+   * lined up with L1 first turns to the path's start heading and drives off its line (Spin 360
    * went 360 + 90 that way). Field paths must not use this: they need the real field heading.
    */
   private Command blineTestAuto(String pathName) {

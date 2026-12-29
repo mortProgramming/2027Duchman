@@ -432,7 +432,7 @@ public final class Constants {
      * 1 cm, tilt measured by the camera's IMU (8 deg) and confirmed level by MegaTag1, and MegaTag2
      * agreeing with MegaTag1 to about 9 cm on a bench tag that was 11 in higher than the map.
      *
-     * <p>Nothing is applied until the heading has been set since boot (R1 on a field, or the bench
+     * <p>Nothing is applied until the heading has been set since boot (L1 on a field, or the bench
      * "Seed heading from tag" button): see {@code Vision.headingSet}. If the robot starts fighting
      * itself, set this back to false first and debug with the Vision/ dashboard values.
      */
